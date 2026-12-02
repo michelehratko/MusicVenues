@@ -142,9 +142,46 @@
       });
     });
   }
-  window.vectorOffsetPaths = (markup, radii, corners = 'auto', radius = 8, squareFrame = null, frameJoin = null) => {
+  function joinWaveSeam(paths, [centerX, baseline], distance = 0) {
+    const reach = 24 + .65 * distance, depth = 36 + .35 * distance;
+    // Offset the acute tip along the bisector of the two Concert Hall arches.
+    const archSlope = 4 * 70 / 510;
+    const bottom = baseline + distance * Math.hypot(1, archSlope);
+    const bottomAt = x => {
+      let lowest = -Infinity;
+      for (const path of paths) {
+        for (let i = 0; i < path.length; i++) {
+          const a = path[i], b = path[(i + 1) % path.length];
+          // Ink is above a right-to-left edge, including inside the frame opening.
+          if (b.X <= x && x < a.X) {
+            const y = (a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X)) / scale;
+            if (y >= bottom - depth && y <= bottom + .01) lowest = Math.max(lowest, y);
+          }
+        }
+      }
+      return lowest;
+    };
+    const left = centerX - reach, right = centerX + reach;
+    const leftBottom = bottomAt(left * scale), rightBottom = bottomAt(right * scale);
+    if (!Number.isFinite(leftBottom) || !Number.isFinite(rightBottom)) return paths;
+    // Replace the lower seam contour so neither letter can leave a second tip.
+    const tip = [[left, leftBottom], [centerX, bottom], [right, rightBottom]];
+    const matrix = [1,0,0,1,0,0];
+    const bridge = polygon([[left, bottom - depth], [right, bottom - depth], ...tip.slice().reverse()], matrix);
+    const excess = polygon([...tip, [right, bottom + depth], [left, bottom + depth]], matrix);
+    const joined = combine([...paths, bridge], null, ClipperLib.ClipType.ctUnion);
+    return combine(joined, [excess], ClipperLib.ClipType.ctDifference);
+  }
+  window.vectorOffsetPaths = (markup, radii, corners = 'auto', radius = 8, squareFrame = null, frameJoin = null, waveSeam = null) => {
     if (typeof ClipperLib === 'undefined') throw Error('Vector offset library did not load');
-    const key = corners + ':' + radius + ':' + squareFrame + ':' + frameJoin + ':' + markup;
+    const key = corners + ':' + radius + ':' + squareFrame + ':' + frameJoin + ':' + waveSeam + ':' + markup;
+    const isWaveTip = (point, distance = 0) => {
+      if (!waveSeam) return false;
+      const [x, y] = waveSeam;
+      return Math.abs(point.X / scale - x) <= .12 + distance * .25 &&
+        point.Y / scale >= y + distance - .12 &&
+        point.Y / scale <= y + distance * 1.8 + .12;
+    };
     const isFrameCorner = (point, distance = 0) => {
       if (!squareFrame) return false;
       const [outer, inner] = squareFrame;
@@ -172,6 +209,7 @@
       const paths = combine(ClipperLib.Clipper.CleanPolygons(silhouette(markup), .12*scale),
         null, ClipperLib.ClipType.ctUnion);
       let pathsToOffset = combine(paths.flatMap(simplifySmallPocket), null, ClipperLib.ClipType.ctUnion);
+      if (waveSeam) pathsToOffset = joinWaveSeam(pathsToOffset, waveSeam);
       if (frameJoin) {
         const [x, y, w, h, reach] = frameJoin;
         const rect = (l, t, r, b) => polygon([[l,t],[r,t],[r,b],[l,b]], [1,0,0,1,0,0]);
@@ -191,7 +229,8 @@
       // Round the source anchors once. All repetitions then follow the same
       // letter contour, rather than independently changing each offset layer.
       if (corners === 'round' && radius > 0) {
-        pathsToOffset = combine(pathsToOffset.map(path => roundCorners(path, radius, isFrameCorner)),
+        pathsToOffset = combine(pathsToOffset.map(path => roundCorners(path, radius,
+          point => isFrameCorner(point) || isWaveTip(point))),
           null, ClipperLib.ClipType.ctUnion);
       }
       // A mixed-artist postcard uses both the full silhouette and the address.
@@ -212,7 +251,7 @@
         cosine = (ax*bx+ay*by)/(incoming*outgoing || 1);
       // Keep the original selective joins: smooth curves and tight tips,
       // with sharp corners only on clear, substantial edges.
-      const sharp = isFrameCorner(p) || corners === 'sharp' || corners === 'auto' && incoming >= 2*scale && outgoing >= 2*scale &&
+      const sharp = isFrameCorner(p) || isWaveTip(p) || corners === 'sharp' || corners === 'auto' && incoming >= 2*scale && outgoing >= 2*scale &&
         cosine <= Math.cos(50*Math.PI/180) && cosine >= -.5;
       return offsetPoint.call(this, j, k, sharp ?
         ClipperLib.JoinType.jtMiter : ClipperLib.JoinType.jtRound);
@@ -224,10 +263,12 @@
         offset.Execute(result, distance*scale);
         let simple = combine(result, null, ClipperLib.ClipType.ctUnion)
           .filter(path => Math.abs(ClipperLib.Clipper.Area(path)) >= scale*scale && !isJoinPocket(path, distance));
+        if (waveSeam && distance > 0) simple = joinWaveSeam(simple, waveSeam, distance);
         // Expanded letters can meet and create entirely new concave anchors.
         // Round these after union too; source fillets cannot prevent them.
         if (corners === 'round' && radius > 0 && distance !== 0) {
-          simple = combine(simple.map(path => roundCorners(path, radius, point => isFrameCorner(point, distance))),
+          simple = combine(simple.map(path => roundCorners(path, radius,
+            point => isFrameCorner(point, distance) || isWaveTip(point, distance))),
             null, ClipperLib.ClipType.ctUnion);
         }
         cached.offsets.set(distance, simple.map(path => 'M ' + path.map(p =>
