@@ -80,6 +80,12 @@ function testVectorOffsets() {
     paths.find(p => ClipperLib.Clipper.Area(p) < 0))));
   assert(holeAreas[0] === 14*14 && holeAreas[1] === 8*8,
     'Ink and gap use consistent three-unit interior offsets');
+  const tinyPocket = '<path d="M 0 0 H 100 V 100 H 0 Z M 20 20 V 28 H 28 V 20 Z M 50 50 V 70 H 70 V 50 Z"/>';
+  const cleanedPockets = vectorOffsetPaths(tinyPocket, [0, 2], 'auto', 8, null, null, null, 36).map(decode);
+  assert(cleanedPockets[0].length === 3, 'Pocket filtering preserves source glyph contours');
+  assert(cleanedPockets[1].length === 2, 'Repeated outlines skip tiny pockets and retain larger openings');
+  assert(decode(vectorOffsetPaths(tinyPocket, [2])[0]).length === 3,
+    'Cached offsets respect the pocket threshold');
   // Offset unions create new corners where separate glyphs meet.
   const meeting = rectangle + '<path d="M 110 40 H 210 V 140 H 110 Z"/>',
     sharpMeeting = vectorOffsetPaths(meeting,[12],'sharp',16)[0],

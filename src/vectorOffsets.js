@@ -172,9 +172,9 @@
     const joined = combine([...paths, bridge], null, ClipperLib.ClipType.ctUnion);
     return combine(joined, [excess], ClipperLib.ClipType.ctDifference);
   }
-  window.vectorOffsetPaths = (markup, radii, corners = 'auto', radius = 8, squareFrame = null, frameJoin = null, waveSeam = null) => {
+  window.vectorOffsetPaths = (markup, radii, corners = 'auto', radius = 8, squareFrame = null, frameJoin = null, waveSeam = null, minimumPocketArea = 0) => {
     if (typeof ClipperLib === 'undefined') throw Error('Vector offset library did not load');
-    const key = corners + ':' + radius + ':' + squareFrame + ':' + frameJoin + ':' + waveSeam + ':' + markup;
+    const key = corners + ':' + radius + ':' + squareFrame + ':' + frameJoin + ':' + waveSeam + ':' + minimumPocketArea + ':' + markup;
     const isWaveTip = (point, distance = 0) => {
       if (!waveSeam) return false;
       const [x, y] = waveSeam;
@@ -270,6 +270,15 @@
           simple = combine(simple.map(path => roundCorners(path, radius,
             point => isFrameCorner(point, distance) || isWaveTip(point, distance))),
             null, ClipperLib.ClipType.ctUnion);
+        }
+        // A stroke around a tiny enclosed space can read as a dot. Omit
+        // those contours on expanded repetitions while preserving the source.
+        if (distance > 0 && minimumPocketArea > 0) {
+          const minimumArea = minimumPocketArea * scale * scale;
+          simple = simple.filter(path => {
+            const area = ClipperLib.Clipper.Area(path);
+            return area >= 0 || -area >= minimumArea;
+          });
         }
         cached.offsets.set(distance, simple.map(path => 'M ' + path.map(p =>
           `${p.X/scale} ${p.Y/scale}`).join(' L ') + ' Z').join(' '));

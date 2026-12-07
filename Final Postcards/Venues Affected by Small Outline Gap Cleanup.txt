@@ -1,0 +1,117 @@
+Venues affected by small outline gap cleanup
+
+105 of 110 venues have at least one repeated vector outline contour removed with the final postcard settings. The list includes changes that may only be visible at high zoom. Venue numbers follow the final export.
+
+002  Ruth Williams Opera House
+003  Golden Gate Bandshell
+004  Savoy Tivoli
+005  Swedish American Hall
+006  Cafe du Nord
+007  4 Star Theater
+008  Bill Graham Civic Auditorium
+009  SF Conservatory of Music
+010  Community Music Center
+011  The Castro Theatre
+012  The Warfield
+013  Great Star Theater
+014  Bimbo's 365 Club
+015  Herbst Theater
+016  Dawn Club
+017  Stern Grove Festival
+018  Presidio Theater
+020  The Rite Spot Cafe
+021  The Fillmore
+022  Caffe Trieste
+023  The Masonic
+024  Peacock Lounge
+025  Grace Cathedral
+026  The Stud
+027  Audium
+028  Old First Concerts
+029  Palace of Fine Arts Theatre
+030  Great American Music Hall
+031  Mabuhay Gardens
+032  The Plough and Stars
+033  The Depot
+034  Hotel Utah Saloon
+035  The Deluxe
+036  El Rio
+037  Davies Symphony Hall
+038  SF Eagle
+039  The Lab
+040  Noe Valley Ministry
+041  Pier 23 Cafe
+042  DNA Lounge
+043  BIX
+045  1015 Folsom
+046  Blondie's Bar
+047  Bottom of the Hill
+048  Kilowatt
+049  Biscuits and Blues
+050  Boom Boom Room
+051  Make Out Room
+052  Amoeba Music
+053  Roccapulco
+054  Bird & Beckett Books & Records
+055  Yerba Buena Gardens Festival
+056  Oracle Park
+057  Hardly Strictly Bluegrass
+059  The Regency Ballroom
+060  Red Poppy Art House
+061  Bender's Bar and Grill
+062  Rickshaw Stop
+063  Underground SF
+064  Swig Bar
+065  The Independent
+066  The Knockout
+067  Sheba Piano Lounge
+068  Thrillhouse Records
+069  Temple Nightclub
+071  Outside Lands Festival
+072  Mercury Cafe
+073  Royal Cuckoo Organ Lounge
+074  Comstock Saloon
+075  Public Works
+076  The Lucky Horseshoe
+077  Tupelo
+078  Brick and Mortar
+079  Center for New Music
+080  The Royale
+081  Local Edition
+082  The Chapel
+083  Feinstein's at the Nikko
+084  Neck of the Woods
+085  SFJAZZ Center
+086  Gray Area
+087  NOISE
+088  Mr. Tipple's Jazz club
+089  Oasis
+090  The Midway
+091  Clarion Performing Arts Center
+092  Ocean Ale House
+093  Black Cat
+094  The Great Northern
+095  August Hall
+096  The New Farm
+097  Chase Center
+098  The Mellow
+099  Blue Heron Boathouse
+100  Lion’s Den Bar and Lounge
+101  Arcana
+102  The Lost Church
+103  Keys Jazz Bistro
+104  Portola Music Festival
+105  The Faight
+106  Stookey's Blue Room
+107  Music City Starfactory
+108  Atelier Kromatica
+109  Sunset Village Music Hall
+110  Club Darc
+
+Venues with no change (5)
+
+001  The Saloon
+019  Cow Palace
+044  Adobe Books
+058  The Riptide
+070  Madrone Art Bar

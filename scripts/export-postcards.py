@@ -172,13 +172,13 @@ try {
   const venues = await (await fetch('/batch-data')).json();
   const nameSlots = {};
   for (const venue of venues) {
-    S = {...DEF, contrastBottomLabels:false, ...venue, colorStyle:'offsetGradient', vectorOutlines:true};
+    S = {...DEF, bottomLabels:false, bottomLabelOffset:0, contrastBottomLabels:false, ...venue, colorStyle:'offsetGradient', vectorOutlines:true};
     if (venue.contrastBottomLabels) {
       // Keep the label layout active while hiding only its ink, so the sampled
       // background uses the exact geometry of the final postcard.
       S.sampledBottomLabelColor = 'transparent';
       const backgroundBlob = new Blob([
-        build(false, {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT})
+        build(false, {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT}, false)
       ], {type:'image/svg+xml'});
       const backgroundUrl = URL.createObjectURL(backgroundBlob);
       const backgroundImage = new Image();
@@ -207,7 +207,7 @@ try {
       };
       const luminance = rgb => .2126 * channel(rgb[0]) + .7152 * channel(rgb[1]) + .0722 * channel(rgb[2]);
       const backgroundLuminance = luminance(average.map(value => value / pixelCount));
-      const genrePalette = (S.genres.length ? S.genres : [3]).map(index => GENRES[index][1]);
+      const genrePalette = venueGenrePalette();
       const contrast = color => {
         const rgb = color.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
         const colorLuminance = luminance(rgb);
@@ -258,10 +258,10 @@ elif OWNERSHIP:
 elif ALTERNATE:
     batch = batch.replace("colorStyle:'offsetGradient'", "colorStyle:'offsetGradientSeparate'")
 # Keep all address words: split only ordinary spaces in the renderer.
-html = (ROOT / 'index.html').read_text().replace('https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js', '/opentype.js')
+html = (ROOT / 'index.html').read_text()
 html = html.replace("S.addr.trim().toUpperCase().split(/\\s+/)", "S.addr.trim().toUpperCase().split(/ +/)")
 if texture_trial or HALFTONE_TRIAL or CLEAN_PROOF or DISPLACEMENT_PROOF or ADOBE_DISPLACEMENT:
-    batch = batch.replace('  await postcardTextureReady;', "  await postcardTextureReady;\n  whiteTexture = '';")
+    batch = batch.replace('  await postcardTextureReady;', "  await postcardTextureReady;\n  whiteTexture = '';\n  thinCheapPaperTexture = '';")
 if texture_trial:
     html = html.replace('opacity="0.6" style="mix-blend-mode:screen"',
                         f'opacity="{texture_trial[2]}" style="mix-blend-mode:screen"')
@@ -356,7 +356,7 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
     def do_GET(self):
-        payload = html.encode() if self.path == '/batch' else json.dumps(venues).encode() if self.path == '/batch-data' else (ROOT / 'scripts/vendor/opentype.min.js').read_bytes() if self.path == '/opentype.js' else None
+        payload = html.encode() if self.path == '/batch' else json.dumps(venues).encode() if self.path == '/batch-data' else None
         if payload is None:
             return super().do_GET()
         self.send_response(200); self.end_headers(); self.wfile.write(payload)

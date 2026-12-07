@@ -8,8 +8,7 @@
     </title>
     <link rel="stylesheet" href="https://use.typekit.net/tqf8qee.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Condensed:wght@400&amp;family=Rubik+Mono+One&amp;display=swap" rel="stylesheet"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js">
-    </script>
+    <script src="scripts/vendor/opentype.min.js"></script>
     <script src="src/clipper.js"></script>
     <script src="src/vectorOffsets.js"></script>
     <style>
@@ -302,13 +301,13 @@
       ['hip hop', '#ffe02f'],
       ['punk', '#7310b1'],
       ['experimental', '#49e9ca'],
-      ['classical', '#f379db'],
+      ['classical', '#E979F3'],
       ['electronic', '#9ddf1f'],
       ['jazz', '#04b4ef'],
       ['latin', '#c5b3fa'],
       ['blues', '#2a4bff'],
       ['r&b/soul', '#09aa52'],
-      ['folk', '#ff912e']
+      ['folk', '#FC7F10']
     ];
     const CFG = {
       fill: .9,
@@ -674,11 +673,11 @@
       '>': '&gt;',
       '"': '&quot;'
     } [c]));
-    // Embed the shared paper scan so previews and exported SVG/PNG files include it.
+    // Embed the paper scans so the preview and standalone exports use the same textures.
     const DEFAULT_TEXTURE_PATH = 'images/AdobeStock_469050186 (1)_new.jpeg';
     let postcardTexture = '';
-    try { postcardTexture = localStorage.getItem('postcardTexture') || ''; } catch {}
     let whiteTexture = '';
+    let thinCheapPaperTexture = '';
     const loadTexture = path =>
       fetch(encodeURI(path)).then(response => {
         if (!response.ok) throw new Error('Postcard texture unavailable');
@@ -690,11 +689,14 @@
         reader.readAsDataURL(blob);
       }));
     const postcardTextureReady = Promise.all([
-      postcardTexture ? Promise.resolve() : loadTexture(DEFAULT_TEXTURE_PATH).then(texture => {
+      loadTexture(DEFAULT_TEXTURE_PATH).then(texture => {
         if (!postcardTexture) postcardTexture = texture;
       }).catch(() => {}),
       loadTexture('images/texture white.jpg').then(texture => {
         whiteTexture = texture;
+      }).catch(() => {}),
+      loadTexture('images/ThinCheapPaper copy.jpg').then(texture => {
+        thinCheapPaperTexture = texture;
       }).catch(() => {})
     ]);
     const DEF = {
@@ -723,7 +725,8 @@
       spread: 0,
       slab: 0,
       hideFooter: true,
-      bottomLabels: false,
+      bottomLabels: true,
+      bottomLabelOffset: 12,
       contrastBottomLabels: true
     };
     const PRESETS = [
@@ -769,6 +772,9 @@
       }
       if (count === 3 && g.join(' ') === 'MABUHAY GARDENS') {
         return ['MABUHAY', 'GAR', 'DENS'];
+      }
+      if (count === 3 && g.join(' ') === 'CLUB DARC') {
+        return ['CLUB', 'DA', 'RC'];
       }
       if (count === 4 && /^FEINSTEIN['’]?S AT THE NIKKO$/.test(g.join(' '))) {
         return [g[0].slice(0, 4), g[0].slice(4), g.slice(1, 3).join(' '), g[3]];
@@ -1350,7 +1356,15 @@
       const address = S.addr.trim().replace(/\s+/g, ' ');
       const maxSize = 42;
       const baseline = 1724 + (S.bottomLabelOffset || 0) - inset / 2;
-      const fill = S.sampledBottomLabelColor || S.bottomLabelColor || '#000';
+      const venueLabelColor = /^mercury caf[eé]$/i.test(name) ? '#04A9E1' :
+        /^madrone(?: art bar)?$/i.test(name) ? '#089F4D' :
+        /^sfjazz center$/i.test(name) ? '#E6DCFD' :
+        /^caff[eèé] trieste$/i.test(name) ? '#FC8A24' :
+        /^(?:golden gate bandshell|bimbo['’]s 365 club)$/i.test(name) ? GENRES.find(([genre]) => genre === 'jazz')[1] :
+        /^(?:lion['’]?s den(?: bar and lounge)?|(?:the )?rite spot(?: caf[eé])?)$/i.test(name) ? '#2847F2' :
+        /^(?:savoy tivoli|bender['’]?s(?: bar and grill)?)$/i.test(name) ? GENRES.find(([genre]) => genre === 'rock')[1] : null;
+      const fill = S.sampledBottomLabelColor === 'transparent' ? 'transparent' :
+        venueLabelColor || S.sampledBottomLabelColor || S.bottomLabelColor || '#000';
       const label = esc([name, address].filter(Boolean).join(', '));
       if (!bottomLabelFont) {
         const size = Math.min(maxSize, (right - left - 32) / Math.max(1, name.length + address.length));
@@ -1408,6 +1422,27 @@
         acc += gp[i] || 0;
         return [c, p]
       })
+    };
+    const isBillGrahamCivicAuditorium = () => /^bill graham civic auditorium$/i.test(S.name.trim());
+    const isPublicWorks = () => /^public works$/i.test(S.name.trim());
+    const venueGenrePalette = () => {
+      const genres = (S.genres.length ? S.genres : [3]).map(index => GENRES[index]);
+      const jazzAndSoul = genres.length === 2 &&
+        genres.some(([genre]) => genre === 'r&b/soul') &&
+        genres.some(([genre]) => genre === 'jazz');
+      const tealAndLime = genres.length === 2 &&
+        genres.some(([genre]) => genre === 'experimental') &&
+        genres.some(([genre]) => genre === 'electronic');
+      return genres.map(([genre, color]) => {
+        if (jazzAndSoul && genre === 'r&b/soul') return '#08A24E';
+        if (tealAndLime && genre === 'experimental') return '#40DEC0';
+        if (tealAndLime && genre === 'electronic') return '#A6E232';
+        if (genre === 'pop' && (isBillGrahamCivicAuditorium() ||
+          /^(?:swedish american (?:music )?hall|the royale|the castro theat(?:re|er))$/i.test(S.name.trim()))) {
+          return '#FF2E94';
+        }
+        return genre === 'hip hop' && isPublicWorks() ? '#FFE23D' : color;
+      });
     };
     const tint = (h, t = CFG.tint) => {
       if (S.artistType === 'local') return h;
@@ -1759,7 +1794,7 @@
     const POSTCARD_HEIGHT = 1830;
 
     // Compose the postcard from gradients, grain, clipping masks, outlined lettering, and footer.
-    function build(preview = false, rasterSize = null) {
+    function build(preview = false, rasterSize = null, applyPaperFinish = true) {
       const showBottomLabels = S.bottomLabels;
       const usesArtistFill = usesOwnershipRounding() || S.colorStyle === 'offsetPriceArtistFill';
       const statusBorder = S.venueStatus === 'For Sale / At Risk' ? 12 : S.venueStatus === 'Saved' ? 6 : 0;
@@ -1850,7 +1885,11 @@
         });
       const ticketLightness = S.colorStyle === 'offsetGradientLightness' ?
         .5 * Math.min(1, Math.max(0, S.ticketPrice || 0) / 200) : 0;
-      const genrePalette = (S.genres.length ? S.genres : [3]).map(i => GENRES[i][1]);
+      const genrePalette = venueGenrePalette();
+      const statusBorderGenre = /^(?:the stud|oasis)$/i.test(S.name.trim()) ? 'pop' :
+        /^(?:bottom of the hill|kilowatt)$/i.test(S.name.trim()) ? 'punk' : 'rock';
+      const statusBorderColor = genrePalette[S.genres.findIndex(index => GENRES[index][0] === statusBorderGenre)] ||
+        genrePalette[0];
       const cols = genrePalette.map(color => tint(color, ticketLightness)),
         n = cols.length,
         sd = (hash(S.hood) + S.seed) % 1000; // seed = neighborhood hash + manual offset
@@ -1897,7 +1936,8 @@
         offsetSource, [...offsetSpecs.map(([r]) => r), 0], cornerMode, radius,
         automaticCorners ? [[edge, edge, 1200 - edge, artworkHeight - edge], [f.x, f.y, f.x + f.w, f.y + f.h]] : null,
         joinTypeToFrame ? [f.x, f.y, f.w, f.h, frameJoinReach] : null,
-        concertSeamSlot ? [concertSeamSlot.x, concertSeamSlot.y + concertSeamSlot.h] : null
+        concertSeamSlot ? [concertSeamSlot.x, concertSeamSlot.y + concertSeamSlot.h] : null,
+        fixedWidthOutlines ? (2 * outlineWidth) ** 2 : 0
       ) : null,
         offsetDefs = vectorPaths ? '' : offsetSpecs.map(([radius, color, id]) =>
           `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}"><feMorphology in="SourceAlpha" operator="dilate" radius="${radius}" result="expanded"/><feFlood flood-color="${color}"/><feComposite in2="expanded" operator="in"/></filter>`).join(''),
@@ -1926,12 +1966,23 @@
         arenaBackground = ['arena', 'arenaV2', 'arenaV3', 'arenaV4'].includes(gridType),
         swapBackgroundColors = usesOwnershipRounding() && n > 1 &&
           (arenaBackground || gridType === 'outdoors'),
-        backgroundPalette = ownershipTouring && n === 2 ? ['#ffffff', cols[1]] :
+        defaultBackgroundPalette = ownershipTouring && n === 2 ? ['#ffffff', cols[1]] :
           ownershipTouring && !arenaBackground && n > 1 ?
           [cols[1], cols[0], ...cols.slice(2)] :
           swapBackgroundColors ?
-          [gradientPalette[1], gradientPalette[0], ...gradientPalette.slice(2)] : gradientPalette,
-        ticketScale = Math.min(1, Math.max(0, S.ticketPrice || 0) /
+          [gradientPalette[1], gradientPalette[0], ...gradientPalette.slice(2)] : gradientPalette;
+      let backgroundPalette = defaultBackgroundPalette;
+      const swapWithRock = isBillGrahamCivicAuditorium() ? 'pop' :
+        /^outside lands(?: festival)?$/i.test(S.name.trim()) ? 'electronic' : null;
+      if (usesOwnershipRounding() && swapWithRock) {
+        const [rockColor, otherColor] = ['rock', swapWithRock].map(genre =>
+          cols[S.genres.findIndex(index => GENRES[index][0] === genre)]);
+        if (backgroundPalette.includes(rockColor) && backgroundPalette.includes(otherColor)) {
+          backgroundPalette = backgroundPalette.map(color =>
+            color === rockColor ? otherColor : color === otherColor ? rockColor : color);
+        }
+      }
+      const ticketScale = Math.min(1, Math.max(0, S.ticketPrice || 0) /
           (usesOwnershipRounding() ? 250 : 200)),
         bandHeight = S.colorStyle === 'offsetGradientLightness' ? .27 :
           .12 + (usesOwnershipRounding() ? .48 : .30) * ticketScale,
@@ -1976,11 +2027,34 @@
       S.bottomLabelColor = S.contrastBottomLabels ?
         (n === 1 || n === 2 && contrastRatio(highestContrastGenre) < 1.5 ?
           '#fff' : highestContrastGenre) : null;
+      const extendedTealText = reversedTypeOutline && n === 2 &&
+        /^(?:noise|the lab|audium)$/i.test(S.name.trim()) &&
+        GENRES[S.genres[0]]?.[0] === 'experimental' && GENRES[S.genres[1]]?.[0] === 'electronic';
+      const lowerMadroneBlue = reversedTypeOutline && n === 3 && /^madrone(?: art bar)?$/i.test(S.name.trim()) &&
+        GENRES[S.genres[0]]?.[0] === 'r&b/soul' && GENRES[S.genres[1]]?.[0] === 'electronic' &&
+        GENRES[S.genres[2]]?.[0] === 'jazz';
+      const extendStarfactoryPurple = reversedTypeOutline && n === 3 &&
+        /^music city starfactory$/i.test(S.name.trim()) &&
+        GENRES[S.genres[1]]?.[0] === 'pop' && GENRES[S.genres[2]]?.[0] === 'punk';
       const localOutlineStops = reversedTypeOutline ? priceStops.map(([color, position]) => {
         const nextColor = (backgroundPalette.indexOf(color) + 1) % backgroundPalette.length;
-        return [backgroundPalette[nextColor], position];
+        const outlineColor = extendStarfactoryPurple && backgroundPalette[nextColor] === cols[1] ?
+          cols[2] : backgroundPalette[nextColor];
+        let outlinePosition = position;
+        if (position > 0 && position < 1) {
+          if (extendedTealText) outlinePosition = position * .72;
+          if (lowerMadroneBlue) outlinePosition = Math.max(0, position - .035);
+        }
+        return [outlineColor, outlinePosition];
       }) : [];
+      const raisedGrayAreaGreen = reversedTypeOutline && n === 2 && /^gray area$/i.test(S.name.trim()) &&
+        GENRES[S.genres[0]]?.[0] === 'electronic' && GENRES[S.genres[1]]?.[0] === 'experimental';
       const repeatingStops = colors => {
+        if (extendedTealText || raisedGrayAreaGreen) {
+          const [primary, secondary] = colors;
+          return [[secondary, 0], [primary, .08], [primary, .23], [secondary, .45],
+            [primary, .61], [primary, .79], [secondary, 1]];
+        }
         const sequence = usesOwnershipRounding() ? [colors[1], ...colors, colors[colors.length - 1], ...colors] :
           [...colors, ...colors.slice(0, -1).reverse()];
         return sequence.map((color, i) => [color, i / (sequence.length - 1)]);
@@ -1988,13 +2062,19 @@
       const mixedTypeStops = castroGradient ?
         [[cols[0], 0], [cols[0], .72], [cols[1], .88], [cols[1], 1]] :
         gradientPalette.map((color, i) => [color, i / (gradientPalette.length - 1)]);
-      const mixedOutlineStops = [[gradientPalette[0], 0]];
-      for (let i = 1; i < gradientPalette.length; i++) {
-        const intervals = gradientPalette.length - 1;
-        mixedOutlineStops.push([gradientPalette[i - 1], (i - .925) / intervals],
-          [gradientPalette[i], (i - .075) / intervals]);
+      // Public Works' vertical title needs a longer solid-green outline.
+      const publicWorksOutline = ownershipMixedFill && n === 2 && isPublicWorks();
+      const sternGroveOutline = ownershipMixedFill && /^stern grove(?: festival)?$/i.test(S.name.trim()) &&
+        GENRES[S.genres[0]]?.[0] === 'classical';
+      const mixedOutlinePalette = sternGroveOutline ?
+        [tint(gradientPalette[0], .17), ...gradientPalette.slice(1)] : gradientPalette;
+      const mixedOutlineStops = [[mixedOutlinePalette[0], 0]];
+      for (let i = 1; i < mixedOutlinePalette.length; i++) {
+        const intervals = mixedOutlinePalette.length - 1;
+        mixedOutlineStops.push([mixedOutlinePalette[i - 1], publicWorksOutline ? .75 : (i - .925) / intervals],
+          [mixedOutlinePalette[i], (i - .075) / intervals]);
       }
-      mixedOutlineStops.push([gradientPalette[gradientPalette.length - 1], 1]);
+      mixedOutlineStops.push([mixedOutlinePalette[mixedOutlinePalette.length - 1], 1]);
       // FIELD: genre colors repeated per capacity band; the spread slider randomizes band sizes
 
 
@@ -2077,7 +2157,15 @@
     <g id="artwork-shape" fill="white" stroke="none"${vectorPaths ? '' : ' filter="url(#solidify)"'}>${vectorPaths ? `<path d="${vectorArtwork}" fill-rule="nonzero"/>` : joinTypeToFrame ? '<use href="#frame-joined"/>' : borderShape + items.map(i=>i('fill="white" stroke="none"')).join('')}</g>
     ${hasOffset && !vectorPaths ? `<g id="offset-shape" fill="white" stroke="none" filter="url(#solidify)">${joinTypeToFrame ? '<use href="#frame-joined"/>' : offsetSource}</g>` : ''}
     <mask id="lt" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}" style="mask-type:alpha"><use href="#artwork-shape"/></mask></defs>
-    <g clip-path="url(#postcard-edge)">
+    <defs>
+      <filter id="postcard-finish" filterUnits="userSpaceOnUse" x="0" y="0" width="${POSTCARD_WIDTH}" height="${POSTCARD_HEIGHT}" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="1.2" result="saturated"/>
+        ${applyPaperFinish && thinCheapPaperTexture ? `<feImage href="${esc(thinCheapPaperTexture)}" x="0" y="0" width="${POSTCARD_WIDTH}" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" result="paper"/>
+        <feComponentTransfer in="paper" result="paper-30"><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
+        <feBlend in="paper-30" in2="saturated" mode="soft-light"/>` : ''}
+      </filter>
+    </defs>
+    <g clip-path="url(#postcard-edge)" filter="url(#postcard-finish)">
     <g transform="${artworkTransform}">
     <rect width="1200" height="${artworkHeight}" fill="${S.colorStyle === 'offsetFull' ? 'url(#offset-background)' : '#fff'}"/>
     <g>
@@ -2102,11 +2190,12 @@
     </g>
     ${ownershipBorder ? `<path d="M 0 0 H 1200 V ${POSTCARD_HEIGHT} H 0 Z M ${ownershipBorder} ${ownershipBorder} H ${1200 - ownershipBorder} V ${POSTCARD_HEIGHT - ownershipBorder} H ${ownershipBorder} Z" fill="${cols[1] || '#fff'}" fill-rule="evenodd"/>` : ''}
     ${municipalOutline ? `<rect x="${municipalInset}" y="${municipalInset}" width="${1200 - 2 * municipalInset}" height="${POSTCARD_HEIGHT - 2 * municipalInset}" fill="none" stroke="${cols[1] || '#fff'}" stroke-width="${municipalStroke}"/>` : ''}
-    ${statusBorder ? `<rect x="${statusBorderInset}" y="${statusBorderInset}" width="${1200 - 2 * statusBorderInset}" height="${POSTCARD_HEIGHT - 2 * statusBorderInset}" fill="none" stroke="#000" stroke-width="${statusBorder}"/>` : ''}
+    ${statusBorder ? `<rect x="${statusBorderInset}" y="${statusBorderInset}" width="${1200 - 2 * statusBorderInset}" height="${POSTCARD_HEIGHT - 2 * statusBorderInset}" fill="none" stroke="${statusBorderColor}" stroke-width="${statusBorder}"/>` : ''}
     ${showBottomLabels ? bottomLabels(labelLeft, labelRight, ownershipInset + statusBorder) : ''}
     ${whiteTexture ? `<defs><filter id="white-texture-blur"><feGaussianBlur stdDeviation="5" edgeMode="duplicate"/></filter></defs>
     <image href="${esc(whiteTexture)}" width="1200" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" filter="url(#white-texture-blur)" opacity="0.3" style="mix-blend-mode:soft-light" pointer-events="none"/>` : ''}
-    </g></svg>`;
+    </g>
+    </svg>`;
     }
 
     /* ================= UI ================= */
@@ -2602,14 +2691,14 @@
       const reader = new FileReader();
       reader.onload = () => {
         postcardTexture = reader.result;
-        try { localStorage.setItem('postcardTexture', postcardTexture); } catch {}
         draw();
       };
       reader.readAsDataURL(file);
     };
-    $('svg').onclick = () => save(new Blob([build()], {
-      type: 'image/svg+xml'
-    }), 'svg');
+    $('svg').onclick = async () => {
+      await postcardAssetsReady;
+      save(new Blob([build()], {type: 'image/svg+xml'}), 'svg');
+    };
     async function setPngPrintResolution(blob, dpi) {
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const png = new DataView(bytes.buffer);
@@ -2642,7 +2731,8 @@
       }
       return new Blob(parts, {type: 'image/png'});
     }
-    $('png').onclick = () => {
+    $('png').onclick = async () => {
+      await postcardAssetsReady;
       const dpi = 300;
       const rasterSize = {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT};
       const u = URL.createObjectURL(new Blob([build(false, rasterSize)], {
@@ -2693,9 +2783,7 @@
         draw();
       }
     }
-    loadLocalDisplayFont();
-    postcardTextureReady.then(() => draw());
-    fetch('fonts/ABC%20ROM/ABCROMTrial-Regular.otf').then(response => {
+    const bottomLabelFontReady = fetch('fonts/ABC%20ROM/ABCROMTrial-Regular.otf').then(response => {
       if (!response.ok) throw new Error('ABC ROM Trial Regular unavailable');
       return response.arrayBuffer();
     }).then(bytes => {
@@ -2704,6 +2792,8 @@
     }).catch(() => {
       // The SVG text fallback keeps bottom labels available without the local font.
     });
+    const postcardAssetsReady = Promise.all([postcardTextureReady, loadLocalDisplayFont(), bottomLabelFontReady]);
+    postcardTextureReady.then(() => draw());
     Promise.all([document.fonts.load('400 100px manicotti'),
       document.fonts.load('400 40px "Roboto Condensed"')]).then(([fonts]) => {
       if (!fonts.length && !DF) {
