@@ -67,8 +67,21 @@ button, input { font: inherit; color: inherit; }
 }
 .primary, .control-section { display: grid; min-width: 0; }
 .primary { gap: 23px; }
+.tool-intro { margin-bottom: 5px; }
+.tool-intro h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.tool-intro p {
+  max-width: 365px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
 .control-section { gap: 12px; }
-.control-section h1, .control-section h2 {
+.control-section h2 {
   margin: 0;
   font-size: 16px;
   line-height: 1.2;
