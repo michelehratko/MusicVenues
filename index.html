@@ -11,268 +11,72 @@
     <script src="scripts/vendor/opentype.min.js"></script>
     <script src="src/clipper.js"></script>
     <script src="src/vectorOffsets.js"></script>
-    <style>
-      :root { color-scheme: light; --bg: #fff; --tx: #202020; --mu: #666; --bd: #888; }
-      * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--tx); font: 14px/1.35 Inter, Arial, sans-serif; }
-      button, input, select { font: inherit; color: inherit; }
-      .app { max-width: 1360px; margin: auto; padding: 0 36px; }
-      .workspace { min-height: 100svh; display: grid; grid-template-columns: minmax(320px, 410px) minmax(0, 1fr); gap: clamp(48px, 10vw, 180px); align-items: start; padding: 32px 0; }
-      .primary { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-      h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.3; font-weight: 400; letter-spacing: -.7px; }
-      label { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-      input[type=text], input[type=number], select { width: 100%; min-width: 0; height: 30px; padding: 3px 8px; background: transparent; border: 1px solid var(--bd); border-radius: 0; }
-      input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #222; outline-offset: 3px; }
-      input[type=range] { min-width: 0; accent-color: #333; }
-      .paired { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-      fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-      legend { padding: 0; margin-bottom: 7px; }
-      .chips { display: flex; flex-wrap: wrap; gap: 7px 9px; }
-      .chip, .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 3px 10px; border: 1px solid var(--bd); border-radius: 0; background: transparent; cursor: pointer; line-height: 1.2; }
-      .chip:hover, .b:hover { background: #d0d0d0; }
-      .chip.on { background: #242424; color: #fff; border-color: #242424; }
-      .chip i { display: none; }
-      .genre-order { display: block; margin: 8px 0; }
-      .b:disabled { opacity: .45; cursor: default; }
-      .actions { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
-      .actions .b { background: #414141; border-color: #414141; color: #fff; }
-      .actions .b:hover { background: #292929; border-color: #292929; }
-      .preview { display: flex; justify-content: flex-end; align-items: flex-start; min-width: 0; padding-top: 4px; }
-      #pv { width: min(100%, calc((100svh - 80px) * 40 / 61)); aspect-ratio: 40 / 61; background: transparent; }
-      #pv svg { display: block; width: 100%; height: 100%; }
-      .advanced { border-top: 1px solid #aaa; padding: 28px 0 48px; }
-      .extra-customizations .primary { max-width: 410px; }
-      h2 { margin: 0 0 22px; font-size: 19px; font-weight: 400; }
-      .advanced-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
-      .row { display: flex; gap: 10px; align-items: center; }
-      .row input[type=range] { flex: 1; width: 100%; }
-      .row input[type=number] { width: 82px; }
-      .check { flex-direction: row; align-items: center; gap: 8px; }
-      .wide { grid-column: 1 / -1; }
-      .msg { color: var(--mu); font-size: 12px; line-height: 1.6; }
-      .msg b { color: #9a3c18; }
-      .hint { color: var(--mu); font-size: 12px; }
-      details { color: var(--mu); font-size: 13px; }
-      details p { max-width: 720px; }
-      summary { cursor: pointer; }
-      @media (min-width: 851px) and (max-height: 800px) {
-        body { font-size: 13px; }
-        .workspace { padding: 26px 0; }
-        .primary { gap: 8px; }
-        label { gap: 4px; }
-        input[type=text], input[type=number], select { height: 28px; }
-        .chip, .b { min-height: 26px; padding: 3px 9px; }
-        legend { margin-bottom: 6px; }
-        .chips { gap: 6px 8px; }
-        .actions { margin-top: 3px; gap: 6px; }
-      }
-      @media (max-width: 850px) {
-        .app { padding: 0 24px; }
-        .workspace { grid-template-columns: minmax(280px, 1fr) minmax(0, 1fr); gap: 28px; }
-        .paired { gap: 16px; }
-        .advanced-grid { grid-template-columns: 1fr 1fr; }
-      }
-      @media (max-width: 620px) {
-        .app { padding: 0 20px; }
-        .workspace { grid-template-columns: 1fr; gap: 32px; padding: 24px 0 32px; }
-        .preview { justify-content: center; }
-        #pv { width: min(100%, 440px); }
-        .advanced-grid { grid-template-columns: 1fr; }
-      }
-    </style>
+    <script src="data/postcard-presets.js"></script>
+    <link rel="stylesheet" href="style.css"/>
   </head>
   <body>
     <div class="app">
-      <section class="workspace" aria-label="Postcard editor">
-        <aside class="primary" aria-label="Main controls">
-          <h1>Postcard Generator</h1>
+      <div class="workspace">
+        <aside class="primary" aria-label="Postcard controls">
+          <section class="control-section" aria-labelledby="venue-heading">
+            <h1 id="venue-heading">Venue</h1>
+            <div class="venue-fields">
+              <label class="text-field">Venue Name<input id="name" class="entry" type="text"/></label>
+              <label class="text-field">Venue Address<input id="addr" class="entry" type="text"/></label>
+            </div>
+            <fieldset><legend>Venue Type</legend><div class="chips" id="type"></div></fieldset>
+            <div class="numeric-controls">
+              <div class="numeric-control">
+                <label for="opened">Year Opened</label>
+                <div class="range-scale">
+                  <input id="opened" type="range" step="1"/>
+                  <div class="bounds" aria-hidden="true"><span id="openedMin"></span><span id="openedMax"></span></div>
+                </div>
+                <input id="openedValue" class="entry" type="text" inputmode="numeric" aria-label="Year Opened value"/>
+              </div>
+              <div class="numeric-control">
+                <label for="cr">Capacity</label>
+                <div class="range-scale">
+                  <input id="cr" type="range"/>
+                  <div class="bounds" aria-hidden="true"><span id="capacityMin"></span><span id="capacityMax"></span></div>
+                </div>
+                <input id="capacityValue" class="entry" type="text" inputmode="numeric" aria-label="Capacity value"/>
+              </div>
+              <div class="numeric-control">
+                <label for="ticketPrice">Average Ticket Price</label>
+                <div class="range-scale">
+                  <input id="ticketPrice" type="range" step="0.01"/>
+                  <div class="bounds" aria-hidden="true"><span id="priceMin"></span><span id="priceMax"></span></div>
+                </div>
+                <input id="ticketPriceValue" class="entry" type="text" inputmode="decimal" aria-label="Average Ticket Price value"/>
+              </div>
+            </div>
+          </section>
+          <section class="control-section" aria-labelledby="music-heading">
+            <h2 id="music-heading">Music</h2>
+            <fieldset>
+              <legend>Genres (select up to 3)</legend>
+              <div class="chips" id="gen"></div>
+              <div id="genreStatus" class="msg" role="status" hidden></div>
+            </fieldset>
+            <fieldset><legend>Artist Type</legend><div class="chips" id="artistType"></div></fieldset>
+          </section>
+          <section class="control-section" aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
+            <fieldset><legend>Owner</legend><div class="chips" id="ownership"></div></fieldset>
+            <fieldset><legend>Status</legend><div class="chips" id="venueStatus"></div></fieldset>
+          </section>
+        </aside>
+        <main class="preview" aria-label="Postcard preview">
+          <div id="pv"></div>
           <div class="actions">
-            <button type="button" class="b" id="rnd">Randomize</button>
-            <button type="button" class="b" id="svg">Download SVG</button>
+            <button type="button" class="b" id="shuffle">Shuffle</button>
             <button type="button" class="b" id="png">Download PNG</button>
           </div>
-          <label for="name">Venue Name<input id="name" type="text"/></label>
-          <label for="addr">Venue Address<input id="addr" type="text"/></label>
-          <label class="check"><input id="bottomLabels" type="checkbox"/>Show name and address at bottom</label>
-          <label for="hood">Neighborhood<input id="hood" type="text" list="neighborhoodOptions"/><datalist id="neighborhoodOptions"></datalist></label>
-          <div class="paired">
-            <label for="opened">Year Opened<input id="opened" type="number" inputmode="numeric"/></label>
-            <label for="cn2">Capacity<input id="cn2" max="250000" min="30" type="number" inputmode="numeric"/></label>
-          </div>
-          <label for="ticketPrice">Average Ticket Price ($)<input id="ticketPrice" type="number" min="0" step="0.01" inputmode="decimal"/></label>
-          <div class="paired">
-            <label for="artistType">Artist Type<select id="artistType"><option value="local">Local</option><option value="touring">Touring</option><option value="mixed">Mixed</option></select></label>
-            <label for="ownership">Ownership<select id="ownership"><option value="">Select…</option><option value="independent" selected>Independent</option><option value="corporate">Corporate</option><option value="municipal">Municipal</option></select></label>
-          </div>
-          <label for="venueStatus">Venue Status<select id="venueStatus"><option value="">Select…</option><option value="Open!" selected>Open</option><option value="Saved">Saved</option><option value="For Sale / At Risk">For Sale / At Risk</option></select></label>
-          <fieldset><legend>Venue Type</legend><div class="chips" id="type" role="group" aria-label="Venue type"></div></fieldset>
-          <fieldset>
-            <legend>Genres <span class="hint">(pick 1–3)</span></legend>
-            <div class="chips" id="gen" role="group" aria-label="Genres"></div>
-            <div hidden>
-              <output id="genreOrder" class="genre-order hint" aria-live="polite"></output>
-              <button type="button" class="b" id="shuffleColors" aria-describedby="genreShuffleHint">Shuffle genre order</button>
-              <p id="genreShuffleHint" class="hint">Swap where the selected genre colors appear in the postcard.</p>
-            </div>
-          </fieldset>
-        </aside>
-        <main class="preview" aria-label="Postcard preview"><div id="pv"></div></main>
-      </section>
-      <section class="advanced extra-customizations" aria-labelledby="extra-customizations-title">
-        <h2 id="extra-customizations-title">extra customizations</h2>
-        <div class="primary">
-          <label class="check"><input id="colorGrid" type="checkbox"/>Show grid, composition &amp; color placement</label>
-          <div id="compositionRules" class="hint" hidden></div>
-          <label for="colorStyle">Color style
-            <select id="colorStyle">
-              <option value="offsetGradient" hidden disabled>Offset outlines + gradient background</option>
-              <option value="offsetGradientSeparate" hidden disabled>Offset outlines + separate type color</option>
-              <option value="offsetOwnershipRounding" selected>Ownership rounding + artist type fill</option>
-            </select>
-          </label>
-          <label class="check"><input id="vectorOutlines" type="checkbox"/>Use vector outlines</label>
-          <p class="hint">Turn off to use filter-based outlines.</p>
-          <label for="pack">Name Line Packing
-            <select id="pack">
-              <option value="0">Spread out (one word per slot)</option>
-              <option value="1">Balanced</option>
-              <option value="2">Fit more words per line</option>
-              <option value="3">Split words across containers</option>
-            </select>
-          </label>
-          <label for="splitContainers">Split-word containers
-            <select id="splitContainers" disabled>
-              <option value="0">Layout default</option>
-              <option value="2">2 containers</option>
-              <option value="3">3 containers</option>
-              <option value="4">4 containers</option>
-            </select>
-          </label>
-          <label for="cornerRadius">Type corner radius <output id="cornerRadiusValue">8</output>
-            <input id="cornerRadius" type="range" min="0" max="40" step="1" value="8"/>
-          </label>
-          <p class="hint">Ticket price sets the corner radius, from 40 for free venues to 0 at $250 and above.</p>
-        </div>
-      </section>
-      <section class="advanced" aria-labelledby="advanced-title" hidden>
-        <h2 id="advanced-title">More controls</h2>
-        <div class="advanced-grid">
-          <div class="wide"><label>Presets</label><div class="chips" id="pre"></div></div>
-          <label>Years Open<span class="row"><input id="yr" aria-label="Years open slider" max="200" min="1" type="range"/><input id="yn" aria-label="Years open" max="200" min="1" type="number"/></span></label>
-          <div>
-            <div class="paired">
-              <label>Latitude<input id="latitude" readonly type="number" min="-90" max="90" step="any" placeholder="e.g. 37.78"/></label>
-              <label>Longitude<input id="longitude" readonly type="number" min="-180" max="180" step="any" placeholder="e.g. -122.41"/></label>
-            </div>
-            <p id="locationStatus" class="hint" role="status"></p>
-            <p class="hint">Coordinates come from your neighborhood spreadsheet. Choose a suggested neighborhood; all venues in that neighborhood share its color anchor.</p>
-            <p class="hint">Capacity controls the number of offset outlines. Above 40,000, up to eight extra outlines are added at the same spacing. Selected genre colors form the background gradient, and ticket price controls the height of its color bands.</p>
-          </div>
-          <label>Capacity (log scale)<input id="cr" max="1255" min="0" type="range"/></label>
-        <label class="check">
-          <input id="swap" type="checkbox"/>
-          Swap name words 1 &amp; 2 (top ↔ left)
-        </label>
-        <label>
-          <span>
-            Band spread (
-            <b id="sv">
-            </b>
-            ): 0 = even, other values = different random spreads
-          </span>
-          <span class="row">
-            <input id="spread" max="50" min="0" type="range"/>
-          </span>
-        </label>
-        <label>
-          <span>
-            Slab thickness (
-            <b id="slv">
-            </b>
-            ): thin to chunky
-          </span>
-          <span class="row">
-            <input id="slab" max="200" min="-90" type="range"/>
-          </span>
-        </label>
-        <label>
-          Grain (all color styles)
-          <span class="row">
-            <input id="grain" max="120" min="0" type="range"/>
-          </span>
-        </label>
-        <label>
-          Postcard texture (Screen · 60%)
-          <input id="texture" type="file" accept="image/png,image/jpeg,image/webp"/>
-          <span class="hint">Applied to every postcard and included in exports.</span>
-        </label>
-        <label>
-          Seed offset (added to the neighborhood seed)
-          <input id="seed" max="99" min="0" type="number"/>
-        </label>
-        <label class="check">
-          <input id="guides" type="checkbox"/>
-          Show slot guides
-        </label>
-        <label>
-          Manicotti font file (optional, for outlined exports)
-          <input accept=".otf,.ttf,.woff" id="f1" type="file"/>
-        </label>
-        <label>
-          Footer font (optional sans)
-          <input accept=".otf,.ttf,.woff" id="f2" type="file"/>
-        </label>
-
-          <div class="wide chips"><button type="button" class="b" id="hideFooter" aria-pressed="true">Show lower text</button><button type="button" class="b" id="rst">Reset</button></div>
-          <div class="wide msg" id="msg" role="status"></div>
-          <div class="wide hint">Name length: <span id="cn"></span></div>
-          <div class="wide">        <details>
-          <summary>
-            README
-          </summary>
-          <p>
-            <b>
-              Swap font:
-            </b>
-            The preview uses Adobe Fonts Manicotti Regular. Upload a licensed font file above for portable outlined exports.
-            <br/>
-            <b>
-              Add venue type:
-            </b>
-            add an entry to
-            <code>
-              GRIDS
-            </code>
-            (frame + six slots {x,y,w,h,rot}) and enable it in
-            <code>
-              VENUE_TYPES
-            </code>
-            .
-            <br/>
-            <b>
-              Mappings:
-            </b>
-            edit
-            <code>
-              CFG
-            </code>
-            and
-            <code>
-              MAPPINGS
-            </code>
-            at the top of the script. Capacity controls gradient band count; years control serif height and grid spacing.
-            <br/>
-            <b>
-              Name rules:
-            </b>
-            <code>
-              splitName()
-            </code>
-            checks run in the console.
-          </p>
-        </details></div>
-        </div>
-      </section>
+          <div id="previewStatus" class="msg" role="status" hidden></div>
+          <div id="msg" class="msg" role="status" hidden></div>
+        </main>
+      </div>
     </div>
     <script>
     /* ================= CONFIG (edit me) ================= */
@@ -654,16 +458,6 @@
       }
     };
     const activeGrid = () => GRIDS[VENUE_TYPES[S.type]?.[2]] || GRIDS.club;
-    const RAND = [
-      ["Bottom of the Hill", "1233 17th St", "Potrero Hill"],
-      ["Great Northern", "119 Utah St", "Potrero"],
-      ["The Independent", "628 Divisadero St", "NoPa"],
-      ["Cafe du Nord", "2170 Market St", "Castro"],
-      ["Rickshaw Stop", "155 Fell St", "Hayes Valley"],
-      ["Bimbo's 365 Club", "1025 Columbus Ave", "North Beach"],
-      ["The Chapel", "777 Valencia St", "Mission"]
-    ];
-
     /* ================= STATE ================= */
     const $ = id => document.getElementById(id),
       YEAR = new Date().getFullYear();
@@ -673,8 +467,10 @@
       '>': '&gt;',
       '"': '&quot;'
     } [c]));
-    // Embed the paper scans so the preview and standalone exports use the same textures.
-    const DEFAULT_TEXTURE_PATH = 'images/AdobeStock_469050186 (1)_new.jpeg';
+    // Exports embed the scans. The live preview points to reusable image URLs.
+    const DEFAULT_TEXTURE_PATH = 'images/postcard-screen-1830.jpg';
+    const WHITE_TEXTURE_PATH = 'images/postcard-highlight-1830.jpg';
+    const PAPER_TEXTURE_PATH = 'images/postcard-paper-1830.jpg';
     let postcardTexture = '';
     let whiteTexture = '';
     let thinCheapPaperTexture = '';
@@ -692,10 +488,10 @@
       loadTexture(DEFAULT_TEXTURE_PATH).then(texture => {
         if (!postcardTexture) postcardTexture = texture;
       }).catch(() => {}),
-      loadTexture('images/texture white.jpg').then(texture => {
+      loadTexture(WHITE_TEXTURE_PATH).then(texture => {
         whiteTexture = texture;
       }).catch(() => {}),
-      loadTexture('images/ThinCheapPaper copy.jpg').then(texture => {
+      loadTexture(PAPER_TEXTURE_PATH).then(texture => {
         thinCheapPaperTexture = texture;
       }).catch(() => {})
     ]);
@@ -729,30 +525,10 @@
       bottomLabelOffset: 12,
       contrastBottomLabels: true
     };
-    const PRESETS = [
-      ['Stookey\'s Blue Room', DEF],
-      ['Slim\'s (1 word)', {
-        ...DEF,
-        name: "Slim's",
-        addr: "333 11th St",
-        hood: "SoMa",
-        years: 40,
-        cap: 400,
-        genres: [7, 1]
-      }],
-      ['Great American (5 words)', {
-        ...DEF,
-        name: "The Great American Music Hall",
-        addr: "859 O'Farrell St",
-        hood: "Tenderloin",
-        years: YEAR - 1907,
-        cap: 470,
-        genres: [7, 5]
-      }]
-    ];
-    let S = JSON.parse(JSON.stringify(DEF)),
+    const randomPostcard = postcards => postcards[Math.floor(Math.random() * postcards.length)];
+    const venuePresets = typeof POSTCARD_PRESETS === 'undefined' ? [] : POSTCARD_PRESETS;
+    let S,
       DF = null,
-      FF = null,
       bottomLabelFont = null,
       err = '';
 
@@ -769,6 +545,9 @@
       }
       if (count >= 3 && g.join(' ') === 'MUSIC CITY STARFACTORY') {
         return ['MUSIC CITY', 'STAR', 'FACTORY', ...Array(count - 3).fill('')];
+      }
+      if (count >= 3 && g.join(' ') === 'THRILLHOUSE RECORDS') {
+        return ['THRILL', 'HOUSE', 'RECORDS', ...Array(count - 3).fill('')];
       }
       if (count === 3 && g.join(' ') === 'MABUHAY GARDENS') {
         return ['MABUHAY', 'GAR', 'DENS'];
@@ -1290,46 +1069,6 @@
         return `<g transform="translate(${slot.x} ${slot.y})"><defs><g id="${id}-source">${source.map(render => render(ex)).join('')}</g>${clips.join('')}</defs>${pieces.join('')}</g>`;
       }];
     }
-    function slotGuide(slot) {
-      const attrs = 'fill="none" stroke="#00a2ff" stroke-dasharray="8 6" stroke-width="2"';
-      if (slot.envelope && (slot.frameEdge || slot.flowing || slot.stadiumCap)) {
-        const points = Array.from({length: 65}, (_, i) => {
-          const x = slot.w * i / 64;
-          return {x: slot.x + x, ...envelopeBounds(slot, x)};
-        });
-        const outline = points.map(p => `${p.x} ${slot.y + p.top}`)
-          .concat(points.slice().reverse().map(p => `${p.x} ${slot.y + p.bottom}`));
-        return `<path d="M ${outline.join(' L ')} Z" ${attrs}/>`;
-      }
-      if (slot.envelope) {
-        const half = slot.w / 2, bottom = slot.bottom;
-        return `<path d="M ${slot.x} ${slot.y} H ${slot.x+slot.w} V ${bottom} Q ${slot.x+half*1.5} ${bottom-2*slot.rise} ${slot.x+half} ${bottom} Q ${slot.x+half/2} ${bottom-2*slot.rise} ${slot.x} ${bottom} Z" ${attrs}/>`;
-      }
-      if (slot.wave && slot.flowing) {
-        return [0, slot.h].map(offset => {
-          const points = Array.from({length: 129}, (_, i) => {
-            const x = slot.w * i / 128;
-            return `${slot.x + x} ${slot.y + offset + waveOffset(slot, x)}`;
-          });
-          return `<path d="M ${points.join(' L ')}" ${attrs}/>`;
-        }).join('');
-      }
-      if (slot.wave) {
-        const start = waveOffset(slot, 0), middle = waveOffset(slot, slot.w / 2),
-          end = waveOffset(slot, slot.w), control = 2 * middle - (start + end) / 2;
-        return [0, slot.h].map(offset => `<path d="M ${slot.x} ${slot.y+offset+start} Q ${slot.x+slot.w/2} ${slot.y+offset+control} ${slot.x+slot.w} ${slot.y+offset+end}" ${attrs}/>`).join('');
-      }
-      if (slot.radial) {
-        const r = slot.radius,
-          bottom = slot.radial === 'bottom',
-          y = bottom ? 1050 : 585,
-          sweep = bottom ? 0 : 1,
-          midpoint = slot.startY ?? 817.5;
-        return `<path d="M ${600-r} ${midpoint} L ${600-r} ${y} A ${r} ${r} 0 0 ${sweep} ${600+r} ${y} L ${600+r} ${midpoint}" ${attrs}/>`;
-      }
-      return `<rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" ${attrs}/>`;
-    }
-    // Align footer labels using font advance widths when exporting outlined text.
     function footer(k = CFG.ink) {
       if (S.hideFooter) return '';
       const grid = activeGrid(),
@@ -1340,31 +1079,62 @@
       return [
         [S.hood.toUpperCase(), frame.x + inset, y, 'start'],
         [S.name.toUpperCase(), frame.x + frame.w / 2, y - 60, 'middle'],
-        ['OPENED ' + (YEAR - S.years), frame.x + frame.w - inset, y, 'end']
+        ['OPENED ' + (S.opened ?? YEAR - S.years), frame.x + frame.w - inset, y, 'end']
       ].map(([t, x, baseline, a]) => {
-        if (FF) {
-          const w = FF.getAdvanceWidth(t, sz),
-            x0 = a == 'start' ? x : a == 'end' ? x - w : x - w / 2;
-          return `<path fill="${k}" d="${FF.getPath(t,x0,baseline,sz).toPathData(1)}"/>`
-        }
         return `<text x="${x}" y="${baseline}" text-anchor="${a}" font-family="Roboto Condensed,Arial Narrow,Helvetica Neue,Arial,sans-serif" font-weight="400" font-size="${sz}" fill="${k}">${esc(t)}</text>`
       }).join('');
     }
 
-    function bottomLabels(left, right, inset) {
+    const labelRgb = color => color.slice(1).match(/../g).map(value => parseInt(value, 16));
+    const bottomLabelBaseline = inset => 1724 + (S.bottomLabelOffset || 0) - inset / 2;
+
+    function labelGradientColor(stops, position) {
+      const index = stops.findIndex(([, offset]) => offset >= position);
+      if (index <= 0) return labelRgb(stops[index < 0 ? stops.length - 1 : 0][0]);
+      const [start, low] = stops[index - 1];
+      const [end, high] = stops[index];
+      const mix = (position - low) / (high - low);
+      const endRgb = labelRgb(end);
+      return labelRgb(start).map((value, i) => value + (endRgb[i] - value) * mix);
+    }
+
+    function contrastingLabelColor(preferred, palette, backgrounds) {
+      const luminance = rgb => {
+        const [r, g, b] = rgb.map(value => {
+          const channel = value / 255;
+          return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const backgroundLuminances = backgrounds.map(luminance);
+      const contrast = color => {
+        const ink = luminance(labelRgb(color));
+        return Math.min(...backgroundLuminances.map(background =>
+          (Math.max(background, ink) + .05) / (Math.min(background, ink) + .05)));
+      };
+      const minimumContrast = 3;
+      if (preferred && contrast(preferred) >= minimumContrast) return preferred;
+      const best = palette.reduce((current, color) => contrast(color) > contrast(current) ? color : current);
+      return contrast(best) >= minimumContrast ? best : '#ffffff';
+    }
+
+    function bottomLabels(left, right, inset, palette, backgrounds) {
       const name = S.name.trim();
       const address = S.addr.trim().replace(/\s+/g, ' ');
       const maxSize = 42;
-      const baseline = 1724 + (S.bottomLabelOffset || 0) - inset / 2;
+      const baseline = bottomLabelBaseline(inset);
       const venueLabelColor = /^mercury caf[eé]$/i.test(name) ? '#04A9E1' :
         /^madrone(?: art bar)?$/i.test(name) ? '#089F4D' :
         /^sfjazz center$/i.test(name) ? '#E6DCFD' :
         /^caff[eèé] trieste$/i.test(name) ? '#FC8A24' :
         /^(?:golden gate bandshell|bimbo['’]s 365 club)$/i.test(name) ? GENRES.find(([genre]) => genre === 'jazz')[1] :
+        /^biscuits and blues$/i.test(name) ? GENRES.find(([genre]) => genre === 'blues')[1] :
         /^(?:lion['’]?s den(?: bar and lounge)?|(?:the )?rite spot(?: caf[eé])?)$/i.test(name) ? '#2847F2' :
         /^(?:savoy tivoli|bender['’]?s(?: bar and grill)?)$/i.test(name) ? GENRES.find(([genre]) => genre === 'rock')[1] : null;
+      const preferred = venueLabelColor && palette.find(color => color.toLowerCase() === venueLabelColor.toLowerCase());
       const fill = S.sampledBottomLabelColor === 'transparent' ? 'transparent' :
-        venueLabelColor || S.sampledBottomLabelColor || S.bottomLabelColor || '#000';
+        S.contrastBottomLabels ? contrastingLabelColor(preferred, palette, backgrounds) :
+          preferred || '#ffffff';
       const label = esc([name, address].filter(Boolean).join(', '));
       if (!bottomLabelFont) {
         const size = Math.min(maxSize, (right - left - 32) / Math.max(1, name.length + address.length));
@@ -1464,7 +1234,6 @@
         lat, lon, located};
     }
     // Separate placement from capacity: increasing density preserves existing cloud centers.
-    let colorPlacement = [];
     function colorField(id, colors, stops, y1, y2, variant) {
       if (S.colorStyle === 'stripes' || S.colorStyle === 'hybrid') return grad(id, y1, y2, stops);
       const point = projectVenue();
@@ -1532,7 +1301,6 @@
             }
           }
         }
-        colorPlacement.push(`<text x="40" y="1740" fill="#00dfff" font-size="25">Neighborhood origin · staggered vertical slices</text>`);
         return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="1200" height="1800"><rect width="1200" height="1800" fill="#fffdf5"/>${slices.join('')}</pattern>`;
       }
       if (S.colorStyle === 'graphic') {
@@ -1684,7 +1452,6 @@
         }
         const flowX = .0013+point.x/1200*.0005+density*.0006;
         const flowY = .0021+point.y/1800*.0005+density*.001;
-        if (variant === 0) colorPlacement.push(`<text x="40" y="1740" fill="#00dfff" font-size="25">Neighborhood source · distortion ${Math.round(chaos)} · pigment variation ${Math.round(energy*100)}%</text>`);
         return defs +
           `<mask id="${id}-plume" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2400" height="3000"><rect x="-600" y="-600" width="2400" height="3000" fill="url(#${id}-fade)"/></mask>
           <filter id="${id}-warp" filterUnits="userSpaceOnUse" x="-600" y="-600" width="2400" height="3000" color-interpolation-filters="sRGB">
@@ -1707,69 +1474,10 @@
         const x = point.x + (i === 0 ? 0 : offsetX), y = point.y + (i === 0 ? 0 : offsetY);
         const rx = 360 + random() * 480, ry = 400 + random() * 650;
         const color = colors[i % colors.length];
-        if (variant === 0) colorPlacement.push(`<g fill="none" stroke="#00dfff" stroke-width="3"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke-dasharray="10 10" opacity=".4"/><path d="M ${x-14} ${y} h 28 M ${x} ${y-14} v 28"/></g><text x="${x+18}" y="${y-12}" fill="#00dfff" font-size="25">${i+1}</text>`);
         defs += `<radialGradient id="${id}-cloud-${i}"><stop stop-color="${color}" stop-opacity="${.55 + density * .4}"/><stop offset=".45" stop-color="${color}" stop-opacity=".5"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
         clouds += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id}-cloud-${i})"/>`;
       }
       return defs + `<pattern id="${id}" patternUnits="userSpaceOnUse" width="1200" height="1800"><rect width="1200" height="1800" fill="${tint(colors[0], .85)}"/>${clouds}</pattern>`;
-    }
-    const compositionRules = {
-      club: 'Name across the top and down both sides; address wraps the inner opening.',
-      nightClub: 'Outer address band wraps the inner three-sided name; name keeps its natural length.',
-      bar: 'Three centered name bands step inward with decreasing heights; address sits above.',
-      restaurant: 'A right-aligned address sits above three staggered name blocks, flush left, flush right, then centered.',
-      thirdSpace: 'Three name bands grow downward in height and stay anchored to the bottom; address sits above.',
-      thirdSpaceV2: 'Three wavy name envelopes share flowing boundaries, grow in height, and stay anchored to the bottom; address sits above.',
-      thirdSpaceV3: 'Three wavy name envelopes sit slightly higher on the postcard, with the address above.',
-      thirdSpaceV4: 'The address spans the top of the frame with a flat upper edge and a curved lower edge.',
-      arena: 'Full venue name repeats on the inner upper and lower arcs; address follows the outer arcs.',
-      arenaV2: 'First title word fills the envelope above the outer stadium arc; the second fills below it. Addresses follow a separate inner stadium ring; title envelopes extend to the inside border.',
-      arenaV3: 'Narrower centered title envelopes curve above and below the stadium; straight vertical addresses sit against the inside side borders.',
-      arenaV4: 'Rounded title envelopes frame a single horizontal address centered on the postcard.',
-      concertHall: 'Four name slots form two columns of waves; address spans the top envelope.',
-      silly: 'Paired name words and the address fill three flush wave bands; adjacent layers share the same boundary curve.',
-      outdoors: 'First and third name words stretch from the inner waves to the top and bottom frame edges; address sits above the lower name bands.'
-    };
-    function compositionOverlay() {
-      const grid = activeGrid(), f = grid.frame, slots = grid.slots(typeGrowth());
-      const order = grid.wordOrder || [0, 1, 2, 3, 4, 5];
-      const legend = $('compositionRules');
-      legend.hidden = !$('colorGrid').checked;
-      legend.innerHTML = `<b>${esc(VENUE_TYPES[S.type][0])}</b>: ${compositionRules[VENUE_TYPES[S.type][2]]}<br>Magenta: frame, text slots, reading direction and footer baseline. Cyan: color placement. Slot sizes follow years open / serif growth.<br>` +
-        slots.map((slot, i) => {
-          const indices = Array.isArray(order[i]) ? order[i] : [order[i]];
-          const nameSlots = grid.nameSlots || 3;
-          const words = slot.fullName ? 'full venue name' : indices.map(n => n < nameSlots ? `name ${n+1}` : `address ${n-nameSlots+1}`).join(' + ');
-          return `${i+1}: ${words} · ${slot.radial ? slot.radial + ' arc' : slot.wave ? 'wave' : slot.envelope ? 'envelope' : `${slot.rot || 0}°`}`;
-        }).join('<br>');
-      const baseline = grid.footerY ? grid.footerY(typeGrowth()) : CFG.footerY;
-      return `<g pointer-events="none"><g fill="none" stroke="#ff269d" stroke-width="3"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/><path d="M ${f.x} ${baseline} H ${f.x+f.w}" stroke-dasharray="12 8"/></g>` +
-        slots.map((slot, i) => {
-          const x = slot.radial ? 600 : slot.x + 22;
-          const y = slot.radial ? (slot.radial === 'top' ? 585-slot.radius : 1050+slot.radius) : slot.y + 25;
-          return slotGuide(slot).replaceAll('#00a2ff', '#ff269d') +
-            `<g><rect x="${x-16}" y="${y-23}" width="${slot.radial ? 125 : 155}" height="32" fill="#111" opacity=".85"/><text x="${x-10}" y="${y}" fill="#ff72c0" font-size="24">${i+1} · ${slot.radial || `${slot.rot || 0}°`}</text></g>`;
-        }).join('') + '</g>';
-    }
-    function colorGridOverlay() {
-      const point = projectVenue();
-      let lines = '', labels = '';
-      for (let i = 1; i < 8; i++) {
-        const x = i * 150, lon = SF_EXTENT.west + i / 8 * (SF_EXTENT.east-SF_EXTENT.west);
-        lines += `<path d="M ${x} 0 V 1800"/>`;
-        labels += `<text x="${x+5}" y="1775">${lon.toFixed(3)}°</text>`;
-      }
-      for (let i = 1; i < 12; i++) {
-        const y = i * 150, lat = SF_EXTENT.north - i / 12 * (SF_EXTENT.north-SF_EXTENT.south);
-        lines += `<path d="M 0 ${y} H 1200"/>`;
-        labels += `<text x="8" y="${y-8}">${lat.toFixed(3)}°</text>`;
-      }
-      const label = point.located ? `Neighborhood: ${point.lat.toFixed(5)}° N, ${point.lon.toFixed(5)}° · north ↑ east →` :
-        'No neighborhood match — using city center.';
-      const outside = point.x < 0 || point.x > 1200 || point.y < 0 || point.y > 1800;
-      return `<g pointer-events="none"><g fill="none" stroke="#00dfff" stroke-width="2" opacity=".5">${lines}</g><g fill="#00dfff" font-size="21" stroke="#111" stroke-width="3" paint-order="stroke">${labels}</g>${colorPlacement.join('')}
-        ${point.located ? `<g fill="none" stroke="#ffee00" stroke-width="5"><circle cx="${point.x}" cy="${point.y}" r="22"/><path d="M ${point.x-40} ${point.y} h 80 M ${point.x} ${point.y-40} v 80"/></g>` : ''}
-        <rect x="20" y="20" width="1160" height="80" fill="#111" opacity=".85"/><text x="40" y="53" fill="#00dfff" font-size="24">${esc(label)}</text><text x="40" y="84" fill="white" font-size="22">${outside ? 'Venue outside SF extent — marker is off postcard.' : 'SF coordinate grid · yellow: neighborhood · cyan: color · magenta: composition'}</text></g>`;
     }
     const usesPriceRounding = () => ['offsetVenueTraits', 'offsetPriceArtistFill'].includes(S.colorStyle);
     const usesOwnershipRounding = () => S.colorStyle === 'offsetOwnershipRounding';
@@ -1795,6 +1503,12 @@
 
     // Compose the postcard from gradients, grain, clipping masks, outlined lettering, and footer.
     function build(preview = false, rasterSize = null, applyPaperFinish = true) {
+      const screenTexture = preview && postcardTexture ?
+        encodeURI(DEFAULT_TEXTURE_PATH) : postcardTexture;
+      const paperTexture = preview && thinCheapPaperTexture ?
+        encodeURI(PAPER_TEXTURE_PATH) : thinCheapPaperTexture;
+      const highlightTexture = preview && whiteTexture ?
+        encodeURI(WHITE_TEXTURE_PATH) : whiteTexture;
       const showBottomLabels = S.bottomLabels;
       const usesArtistFill = usesOwnershipRounding() || S.colorStyle === 'offsetPriceArtistFill';
       const statusBorder = S.venueStatus === 'For Sale / At Risk' ? 12 : S.venueStatus === 'Saved' ? 6 : 0;
@@ -1821,7 +1535,6 @@
       const adjustableCorners = automaticCorners || S.colorStyle === 'offsetGradientCorners' ||
         (S.cornerRadius != null && hasOffset);
       const useVectorOutlines = S.vectorOutlines || !preview || adjustableCorners;
-      colorPlacement = [];
       typeClipId = 0;
       const G = activeGrid(),
         originalFrame = G.frame,
@@ -1843,7 +1556,7 @@
       const labelLeft = 600 + (f.x - 600) * artworkScaleX;
       const labelRight = 600 + (f.x + f.w - 600) * artworkScaleX;
       const frameBottom = f.y + f.h;
-      const ad = S.addr.trim().toUpperCase().split(/\s+/).filter(Boolean);
+      const ad = addressSlots(S.addr).map(slot => slot.toUpperCase());
       const nameSlots = G.nameSlots || 3;
       const nm = venueNameSlots(G);
       const words = [...nm, ad[0] || '', ad[1] || '', ad[2] || ''];
@@ -1888,8 +1601,8 @@
       const genrePalette = venueGenrePalette();
       const statusBorderGenre = /^(?:the stud|oasis)$/i.test(S.name.trim()) ? 'pop' :
         /^(?:bottom of the hill|kilowatt)$/i.test(S.name.trim()) ? 'punk' : 'rock';
-      const statusBorderColor = genrePalette[S.genres.findIndex(index => GENRES[index][0] === statusBorderGenre)] ||
-        genrePalette[0];
+      const statusBorderColor = genrePalette.length === 1 ? tint(genrePalette[0], .35) :
+        genrePalette[S.genres.findIndex(index => GENRES[index][0] === statusBorderGenre)] || genrePalette[0];
       const cols = genrePalette.map(color => tint(color, ticketLightness)),
         n = cols.length,
         sd = (hash(S.hood) + S.seed) % 1000; // seed = neighborhood hash + manual offset
@@ -1919,8 +1632,9 @@
       const offsetCount = offsetCountFromCap(S.cap),
         offsetLayers = hasOffset ? Array.from({length: offsetCount}, (_, i) => offsetCount - i) : [],
         edge = CFG.keyline,
+        offsetGlyphs = hasOffset ? items.map(render => render(`fill="white" stroke="none"${useVectorOutlines ? ' data-offset-outline="true"' : ''}`)).join('') : '',
         offsetSource = hasOffset ? `<path d="M ${edge} ${edge} H ${1200-edge} V ${artworkHeight-edge} H ${edge} Z M ${f.x} ${f.y} V ${f.y+f.h} H ${f.x+f.w} V ${f.y} Z"/>` +
-          items.map(render => render(`fill="white" stroke="none"${useVectorOutlines ? ' data-offset-outline="true"' : ''}`)).join('') : '',
+          offsetGlyphs : '',
         offsetSpecs = offsetLayers.flatMap(i => {
           const outerEdge = firstOffsetEdge + (i - 1) * outlinePitch;
           return [
@@ -1955,6 +1669,14 @@
             vectorPaths ? offsetUse(`offset-${i}-gap`, 'url(#offset-background)') :
             `<rect width="1200" height="${artworkHeight}" fill="url(#offset-background)" mask="url(#offset-gap-${i})"/>` :
             offsetUse(`offset-${i}-gap`, S.artistType === 'mixed' ? '#fffdf5' : cols[1] || '#fffdf5'))).join('');
+      let fallbackOffsetSource = offsetSource;
+      if (hasOffset && !vectorPaths && adjustableCorners && radius > 0) {
+        const {x, y, w, h} = f;
+        const r = Math.min(radius, w / 2, h / 2);
+        const hole = `M ${x+r} ${y} H ${x+w-r} Q ${x+w} ${y} ${x+w} ${y+r} V ${y+h-r} Q ${x+w} ${y+h} ${x+w-r} ${y+h} H ${x+r} Q ${x} ${y+h} ${x} ${y+h-r} V ${y+r} Q ${x} ${y} ${x+r} ${y} Z`;
+        const frame = `<path fill-rule="evenodd" d="M ${edge} ${edge} H ${1200-edge} V ${artworkHeight-edge} H ${edge} Z ${hole}"/>`;
+        fallbackOffsetSource = frame + offsetGlyphs;
+      }
       // Stack genre bands upward from the bottom. Price changes their height,
       // never their count; the last color fills the remaining space above.
       const gradientPalette = singleColorFade ? [cols[0], '#ffffff'] : separateTypeColor ?
@@ -1999,34 +1721,6 @@
           [backgroundPalette[i], boundary + halfWidth]);
       }
       priceStops.push([backgroundPalette[backgroundPalette.length - 1], 1]);
-      const bottomColor = backgroundPalette[0];
-      const contrastChannel = value => {
-        value /= 255;
-        return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
-      };
-      const colorLuminance = color => {
-        const rgb = color.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
-        return .2126 * contrastChannel(rgb[0]) + .7152 * contrastChannel(rgb[1]) +
-          .0722 * contrastChannel(rgb[2]);
-      };
-      const bottomLuminance = colorLuminance(bottomColor);
-      const contrastRatio = color => {
-        const luminance = colorLuminance(color);
-        return (Math.max(bottomLuminance, luminance) + .05) /
-          (Math.min(bottomLuminance, luminance) + .05);
-      };
-      const bottomRgb = bottomColor.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
-      const colorDistance = color => color.match(/[0-9a-f]{2}/gi)
-        .map(value => parseInt(value, 16))
-        .reduce((distance, value, index) => distance + (value - bottomRgb[index]) ** 2, 0);
-      const highestContrastGenre = genrePalette.reduce((best, color) => {
-        const difference = contrastRatio(color) - contrastRatio(best);
-        return difference > .1 || Math.abs(difference) <= .1 &&
-          colorDistance(color) > colorDistance(best) ? color : best;
-      });
-      S.bottomLabelColor = S.contrastBottomLabels ?
-        (n === 1 || n === 2 && contrastRatio(highestContrastGenre) < 1.5 ?
-          '#fff' : highestContrastGenre) : null;
       const extendedTealText = reversedTypeOutline && n === 2 &&
         /^(?:noise|the lab|audium)$/i.test(S.name.trim()) &&
         GENRES[S.genres[0]]?.[0] === 'experimental' && GENRES[S.genres[1]]?.[0] === 'electronic';
@@ -2062,6 +1756,20 @@
       const mixedTypeStops = castroGradient ?
         [[cols[0], 0], [cols[0], .72], [cols[1], .88], [cols[1], 1]] :
         gradientPalette.map((color, i) => [color, i / (gradientPalette.length - 1)]);
+      const typeStops = S.artistType === 'local' ? repeatingStops(gradientPalette) : mixedTypeStops;
+      const touringTypeStops = gradientPalette.map((color, i) => [color, i / (gradientPalette.length - 1)]);
+      const labelInset = ownershipInset + statusBorder;
+      const labelBackgrounds = !showBottomLabels || !S.contrastBottomLabels ? [] :
+        S.sampledBottomLabelBackground ? [S.sampledBottomLabelBackground] :
+          [8, 24, 36].map(offset => {
+            const y = (bottomLabelBaseline(labelInset) - offset - 900) / artworkScaleY + artworkCenterY;
+            if (y >= frameBottom && hasOffset) {
+              if (repeatingTypeFill) return labelGradientColor(typeStops, (y - CFG.keyline) / (1800 - 2 * CFG.keyline));
+              if (touringArtist) return labelGradientColor(touringTypeStops, (y - CFG.keyline) / (1800 - 2 * CFG.keyline));
+              return labelRgb(letterFill);
+            }
+            return labelGradientColor(priceStops, (1800 - CFG.keyline - y) / (1800 - 2 * CFG.keyline));
+          });
       // Public Works' vertical title needs a longer solid-green outline.
       const publicWorksOutline = ownershipMixedFill && n === 2 && isPublicWorks();
       const sternGroveOutline = ownershipMixedFill && /^stern grove(?: festival)?$/i.test(S.name.trim()) &&
@@ -2105,24 +1813,17 @@
       const kl = CFG.keyline,
         // The colored frame and lettering are a single silhouette. Its inner
         // contour disappears wherever a letter touches the frame.
-        borderShape = `<path fill-rule="evenodd" d="M ${kl} ${kl} H ${1200-kl} V ${1800-kl} H ${kl} Z M ${f.x} ${f.y} H ${f.x+f.w} V ${f.y+f.h} H ${f.x} Z"/>`,
-        guides = S.guides ? SL.map(slotGuide).join('') : '';
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POSTCARD_WIDTH} ${POSTCARD_HEIGHT}" width="${rasterSize?.width ?? '4in'}" height="${rasterSize?.height ?? '6.1in'}" style="isolation:isolate"><defs>
-    <clipPath id="postcard-edge"><rect width="1200" height="${POSTCARD_HEIGHT}" rx="0"/></clipPath>
+        borderShape = `<path fill-rule="evenodd" d="M ${kl} ${kl} H ${1200-kl} V ${1800-kl} H ${kl} Z M ${f.x} ${f.y} H ${f.x+f.w} V ${f.y+f.h} H ${f.x} Z"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POSTCARD_WIDTH} ${POSTCARD_HEIGHT}" width="${rasterSize?.width ?? '4in'}" height="${rasterSize?.height ?? '6.1in'}" style="isolation:isolate"><defs data-preview-layer="artwork-defs">
     ${hasOffset || S.colorStyle === 'screenprint' ? '' : ['graphic', 'anchored', 'bitmap'].includes(S.colorStyle) ? colorField('B',cols,B,f.y,f.y+f.h,0) : S.colorStyle === 'hybrid' ? colorField('B',cols.length > 1 ? cols.slice(1) : cols,B,f.y,f.y+f.h,0) : colorField('A',cols,A,kl,1800-kl,0) + colorField('B',[...cols].reverse(),B,f.y,f.y+f.h,1)}
     <filter id="gr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${S.grain}" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <filter id="print-noise" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="${S.seed + 1}" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
-    <clipPath id="cd"><rect x="${kl}" y="${kl}" width="${1200-2*kl}" height="${artworkHeight-2*kl}"/></clipPath>
     <clipPath id="fr"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/></clipPath>
     ${joinTypeToFrame && !vectorPaths ? `<clipPath id="frame-join-band"><path clip-rule="evenodd" d="M ${f.x} ${f.y} h ${f.w} v ${f.h} h ${-f.w} Z M ${f.x+frameJoinBand} ${f.y+frameJoinBand} h ${f.w-2*frameJoinBand} v ${f.h-2*frameJoinBand} h ${2*frameJoinBand-f.w} Z"/></clipPath>
     <filter id="frame-join" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}">
       <feMorphology in="SourceAlpha" operator="dilate" radius="${frameJoinReach}" result="expanded"/>
       <feMorphology in="expanded" operator="erode" radius="${frameJoinReach}"/>
     </filter>
-    <g id="frame-join-source" fill="white" stroke="none">${offsetSource}</g>
+    <g id="frame-join-source" fill="white" stroke="none">${fallbackOffsetSource}</g>
     <g id="frame-joined"><use href="#frame-join-source"/><g clip-path="url(#frame-join-band)"><use href="#frame-join-source" filter="url(#frame-join)"/></g></g>` : ''}
     <!-- Close subpixel slice gaps before outlining and filling the shared silhouette. -->
     <filter id="solidify" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}" color-interpolation-filters="sRGB">
@@ -2141,11 +1842,9 @@
         .map(id => `<mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}" style="mask-type:alpha">${offsetUse(id, 'white')}</mask>`).join('') : ''}
     ${singleColorFade ? grad('single-color-outline', 1800 - kl, kl,
       priceStops.map(([color, position]) => [color === '#ffffff' ? cols[0] : '#ffffff', position])) : ''}
-    ${repeatingTypeFill ? grad('repeating-type-gradient', kl, 1800 - kl, S.artistType === 'local' ?
-      repeatingStops(gradientPalette) :
-      mixedTypeStops) : ''}
+    ${repeatingTypeFill ? grad('repeating-type-gradient', kl, 1800 - kl, typeStops) : ''}
     ${reversedTypeOutline ? grad('local-type-outline', 1800 - kl, kl, localOutlineStops) : ''}
-    ${touringArtist ? grad('artist-type-gradient', kl, 1800 - kl, gradientPalette.map((color, i) => [color, i / (gradientPalette.length - 1)])) : ''}
+    ${touringArtist ? grad('artist-type-gradient', kl, 1800 - kl, touringTypeStops) : ''}
     ${ownershipMixedFill ? grad('ownership-mixed-fill', 1800 - kl, kl,
       mixedTypeStops) : ''}
     ${ownershipMixedFill && !castroGradient ? grad('ownership-mixed-outline', kl, 1800 - kl, mixedOutlineStops) : ''}
@@ -2155,18 +1854,28 @@
     ${mixedArtist ? `<linearGradient id="mixed-address-gradient" gradientUnits="userSpaceOnUse" x1="${f.x}" y1="-900" x2="${f.x}" y2="2700"><stop offset="0" stop-color="${cols[0]}"/><stop offset="1" stop-color="${cols[1] || '#ffffff'}"/></linearGradient>` : ''}
     ${addressFill ? `<mask id="address-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}" style="mask-type:alpha">${addressArtwork}</mask>` : ''}
     <g id="artwork-shape" fill="white" stroke="none"${vectorPaths ? '' : ' filter="url(#solidify)"'}>${vectorPaths ? `<path d="${vectorArtwork}" fill-rule="nonzero"/>` : joinTypeToFrame ? '<use href="#frame-joined"/>' : borderShape + items.map(i=>i('fill="white" stroke="none"')).join('')}</g>
-    ${hasOffset && !vectorPaths ? `<g id="offset-shape" fill="white" stroke="none" filter="url(#solidify)">${joinTypeToFrame ? '<use href="#frame-joined"/>' : offsetSource}</g>` : ''}
+    ${hasOffset && !vectorPaths ? `<g id="offset-shape" fill="white" stroke="none" filter="url(#solidify)">${joinTypeToFrame ? '<use href="#frame-joined"/>' : fallbackOffsetSource}</g>` : ''}
     <mask id="lt" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="${artworkHeight}" style="mask-type:alpha"><use href="#artwork-shape"/></mask></defs>
-    <defs>
+    <defs data-preview-layer="texture-clips">
+    <clipPath id="postcard-edge"><rect width="1200" height="${POSTCARD_HEIGHT}" rx="0"/></clipPath>
+    <clipPath id="cd"><rect x="${kl}" y="${kl}" width="${1200-2*kl}" height="${artworkHeight-2*kl}"/></clipPath>
+    </defs>
+    <defs data-preview-layer="grain-defs">
+    <filter id="print-noise" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="${S.seed + 1}" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    </defs>
+    <defs data-preview-layer="finish-defs">
       <filter id="postcard-finish" filterUnits="userSpaceOnUse" x="0" y="0" width="${POSTCARD_WIDTH}" height="${POSTCARD_HEIGHT}" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="1.2" result="saturated"/>
-        ${applyPaperFinish && thinCheapPaperTexture ? `<feImage href="${esc(thinCheapPaperTexture)}" x="0" y="0" width="${POSTCARD_WIDTH}" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" result="paper"/>
+        ${applyPaperFinish && paperTexture ? `<feImage href="${esc(paperTexture)}" x="0" y="0" width="${POSTCARD_WIDTH}" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" result="paper"/>
         <feComponentTransfer in="paper" result="paper-30"><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
         <feBlend in="paper-30" in2="saturated" mode="soft-light"/>` : ''}
       </filter>
     </defs>
     <g clip-path="url(#postcard-edge)" filter="url(#postcard-finish)">
-    <g transform="${artworkTransform}">
+    <g data-preview-layer="artwork" transform="${artworkTransform}">
     <rect width="1200" height="${artworkHeight}" fill="${S.colorStyle === 'offsetFull' ? 'url(#offset-background)' : '#fff'}"/>
     <g>
     ${hasOffset || ['screenprint', 'hybrid', 'graphic', 'anchored', 'bitmap'].includes(S.colorStyle) ? `
@@ -2184,45 +1893,148 @@
     </g>
     ${!usesArtistFill && S.ownership === 'independent' ? `<rect x="${kl + 3}" y="${kl + 3}" width="${1200 - 2 * kl - 6}" height="${1800 - 2 * kl - 6}" fill="none" stroke="${separateTypeColor ? artistTypeFill : cols[1] || '#ffffff'}" stroke-width="4" pointer-events="none"/>` : ''}
     ${footer(separateTypeColor || usesArtistFill ? artistTypeFill : k)}
-    ${S.grain > 0 ? `<g clip-path="url(#cd)" pointer-events="none" style="mix-blend-mode:multiply" opacity="${Math.min(120, Math.max(0, S.grain)) / 120 * .28}"><rect width="1200" height="${artworkHeight}" filter="url(#print-noise)"/></g>` : ''}
-    ${postcardTexture ? `<image href="${esc(postcardTexture)}" x="0" y="0" width="1200" height="${artworkHeight}" preserveAspectRatio="xMidYMid slice" opacity="0.6" style="mix-blend-mode:screen"/>` : ''}
-    ${guides}${preview && $('colorGrid').checked ? colorGridOverlay() + compositionOverlay() : ''}
     </g>
+    <g data-preview-layer="status">
+    ${statusBorder ? `<rect x="${statusBorderInset}" y="${statusBorderInset}" width="${1200 - 2 * statusBorderInset}" height="${POSTCARD_HEIGHT - 2 * statusBorderInset}" fill="none" stroke="${statusBorderColor}" stroke-width="${statusBorder}"/>` : ''}
+    </g>
+    <g data-preview-layer="grain-and-scan" transform="${artworkTransform}">
+    ${S.grain > 0 ? `<g clip-path="url(#cd)" pointer-events="none" style="mix-blend-mode:multiply" opacity="${Math.min(120, Math.max(0, S.grain)) / 120 * .28}"><rect width="1200" height="${artworkHeight}" filter="url(#print-noise)"/></g>` : ''}
+    ${screenTexture ? `<image href="${esc(screenTexture)}" x="0" y="0" width="1200" height="${artworkHeight}" preserveAspectRatio="xMidYMid slice" opacity="0.6" style="mix-blend-mode:screen"/>` : ''}
+    </g>
+    <g data-preview-layer="labels-and-borders">
     ${ownershipBorder ? `<path d="M 0 0 H 1200 V ${POSTCARD_HEIGHT} H 0 Z M ${ownershipBorder} ${ownershipBorder} H ${1200 - ownershipBorder} V ${POSTCARD_HEIGHT - ownershipBorder} H ${ownershipBorder} Z" fill="${cols[1] || '#fff'}" fill-rule="evenodd"/>` : ''}
     ${municipalOutline ? `<rect x="${municipalInset}" y="${municipalInset}" width="${1200 - 2 * municipalInset}" height="${POSTCARD_HEIGHT - 2 * municipalInset}" fill="none" stroke="${cols[1] || '#fff'}" stroke-width="${municipalStroke}"/>` : ''}
-    ${statusBorder ? `<rect x="${statusBorderInset}" y="${statusBorderInset}" width="${1200 - 2 * statusBorderInset}" height="${POSTCARD_HEIGHT - 2 * statusBorderInset}" fill="none" stroke="${statusBorderColor}" stroke-width="${statusBorder}"/>` : ''}
-    ${showBottomLabels ? bottomLabels(labelLeft, labelRight, ownershipInset + statusBorder) : ''}
-    ${whiteTexture ? `<defs><filter id="white-texture-blur"><feGaussianBlur stdDeviation="5" edgeMode="duplicate"/></filter></defs>
-    <image href="${esc(whiteTexture)}" width="1200" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" filter="url(#white-texture-blur)" opacity="0.3" style="mix-blend-mode:soft-light" pointer-events="none"/>` : ''}
+    ${showBottomLabels ? bottomLabels(labelLeft, labelRight, labelInset, cols, labelBackgrounds) : ''}
+    </g>
+    <g data-preview-layer="highlight">
+    ${highlightTexture ? `<defs><filter id="white-texture-blur"><feGaussianBlur stdDeviation="5" edgeMode="duplicate"/></filter></defs>
+    <image href="${esc(highlightTexture)}" width="1200" height="${POSTCARD_HEIGHT}" preserveAspectRatio="xMidYMid slice" filter="url(#white-texture-blur)" opacity="0.3" style="mix-blend-mode:soft-light" pointer-events="none"/>` : ''}
+    </g>
     </g>
     </svg>`;
     }
 
     /* ================= UI ================= */
-    // Coalesce rapid control changes into one preview update per animation frame.
-    let raf;
-    const draw = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        $('compositionRules').hidden = !$('colorGrid').checked;
-        $('pv').innerHTML = build(true);
-        msgs()
-      })
+    const draftKey = 'music-venues-postcard-draft-v1';
+    function readDraft() {
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey));
+        if (draft && typeof draft.name === 'string' && typeof draft.addr === 'string' &&
+            typeof draft.hood === 'string' && Number.isFinite(draft.cap) &&
+            Number.isFinite(draft.ticketPrice) && VENUE_TYPES[draft.type] &&
+            Array.isArray(draft.genres) && draft.genres.length &&
+            draft.genres.every(genre => Number.isInteger(genre) && GENRES[genre])) return draft;
+      } catch {
+        // Storage may be unavailable when the page is opened directly.
+      }
+      return null;
+    }
+
+    const postcardRasterSize = {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT};
+    const previewRasterSize = {
+      width: Math.round(POSTCARD_WIDTH * .8),
+      height: Math.round(POSTCARD_HEIGHT * .8)
     };
+    const previewCanvas = document.createElement('canvas');
+    previewCanvas.width = previewRasterSize.width;
+    previewCanvas.height = previewRasterSize.height;
+    previewCanvas.setAttribute('role', 'img');
+    let previewTimer = null;
+    let previewRevision = 0;
+    let renderedState = null;
+
+    async function decodePostcard(size) {
+      const url = URL.createObjectURL(new Blob([build(false, size)], {type: 'image/svg+xml'}));
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function updatePreview(markup) {
+      const preview = $('pv');
+      const current = preview.firstElementChild;
+      if (current?.localName !== 'svg') {
+        preview.innerHTML = markup;
+        return;
+      }
+
+      const template = document.createElement('template');
+      template.innerHTML = markup;
+      const next = template.content.firstElementChild;
+      const updateLayer = name => {
+        const selector = `[data-preview-layer="${name}"]`;
+        const previous = current.querySelector(selector);
+        const incoming = next.querySelector(selector);
+        if (!previous.isEqualNode(incoming)) previous.replaceWith(incoming);
+      };
+      for (const name of ['artwork-defs', 'texture-clips', 'grain-defs', 'finish-defs', 'artwork', 'status',
+        'labels-and-borders', 'highlight']) updateLayer(name);
+
+      const grainSelector = '[data-preview-layer="grain-and-scan"]';
+      const previousGrain = current.querySelector(grainSelector);
+      const incomingGrain = next.querySelector(grainSelector);
+      if (previousGrain.innerHTML !== incomingGrain.innerHTML) {
+        previousGrain.replaceWith(incomingGrain);
+      } else if (previousGrain.getAttribute('transform') !== incomingGrain.getAttribute('transform')) {
+        previousGrain.setAttribute('transform', incomingGrain.getAttribute('transform'));
+      }
+    }
+    const draw = (saveDraft = true, delay = 0) => {
+      if (saveDraft) {
+        try {
+          sessionStorage.setItem(draftKey, JSON.stringify(S));
+        } catch {
+          // Keep editing available when storage is unavailable.
+        }
+      }
+      if (previewTimer !== null) clearTimeout(previewTimer);
+      const revision = ++previewRevision;
+      previewTimer = setTimeout(async () => {
+        previewTimer = null;
+        await postcardAssetsReady;
+        if (revision !== previewRevision) return;
+
+        const status = $('previewStatus');
+        const state = JSON.stringify(S);
+        try {
+          if (state !== renderedState) {
+            try {
+              const image = await decodePostcard(previewRasterSize);
+              if (revision !== previewRevision) return;
+              const context = previewCanvas.getContext('2d');
+              context.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+              context.drawImage(image, 0, 0);
+              previewCanvas.setAttribute('aria-label', S.name.trim() || 'Postcard');
+              if (previewCanvas.parentElement !== $('pv')) $('pv').replaceChildren(previewCanvas);
+            } catch (error) {
+              if (revision !== previewRevision) return;
+              console.warn('Using SVG preview after rasterization failed:', error);
+              updatePreview(build(true));
+            }
+            renderedState = state;
+          }
+          status.hidden = true;
+          status.textContent = '';
+        } catch (error) {
+          console.error('Postcard preview failed:', error);
+          status.textContent = 'The preview couldn’t update. Your edits are still in the editor.';
+          status.hidden = false;
+        }
+        msgs();
+      }, delay);
+    };
+    // Spreadsheet addresses use nonbreaking spaces to group words into one slot.
+    const addressSlots = address => address.trim().split(/[^\S\u00a0]+/).filter(Boolean);
 
     function msgs() {
-      const w = [],
-        n = S.name.trim().length;
-      $('cn').textContent = n + '/30';
-      if (n < 5 || n > 30) w.push('Name must be 5–30 characters.');
-      if (S.addr.trim().split(/\s+/).filter(Boolean).length !== 3) w.push(
-        'Address must be exactly 3 words.');
-      if (!DF) w.push(
-        'Preview uses hosted Manicotti. Upload your licensed font file for portable outlined exports.'
-        );
-      if (!FF) w.push('Footer is live text until a sans font is uploaded.');
-      if (err) w.push(err);
-      $('msg').innerHTML = w.map(x => `<div><b>•</b> ${x}</div>`).join('');
+      const status = $('msg');
+      status.textContent = err;
+      status.hidden = !err;
     }
     const BASE_CAPACITY_MAX = 40000, CAPACITY_MAX = 250000;
     const BASE_CAPACITY_STEPS = 1000, EXTRA_CAPACITY_STEPS = 255;
@@ -2243,229 +2055,162 @@
       return c <= BASE_CAPACITY_MAX ? baseCount
         : baseCount + Math.ceil(MAX_EXTRA_CAPACITY_OUTLINES * extraCapacityProgress(Math.min(c, CAPACITY_MAX)));
     };
-    // Copy application state into the controls after loading a preset or randomizing.
-    function syncCornerRadius() {
-      $('cornerRadius').disabled = usesPriceRounding() || usesOwnershipRounding();
-      $('cornerRadius').value = typeCornerRadius();
-      $('cornerRadiusValue').value = typeCornerRadius();
+    const capacityFormat = new Intl.NumberFormat('en-US');
+    const priceFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+    const categories = [
+      ['artistType', [['local', 'Local'], ['touring', 'Touring'], ['mixed', 'Mixed']]],
+      ['ownership', [['independent', 'Independent'], ['municipal', 'Municipal'], ['corporate', 'Corporate']]],
+      ['venueStatus', [['Open!', 'Open'], ['For Sale / At Risk', 'At Risk'], ['Saved', 'Saved']]]
+    ];
+    const venueTypeOrder = [1, 0, 2, 4, 13, 3, 6, 5];
+    const venueTypeLabels = {0: 'Music Club', 1: 'Nightclub', 2: 'Concert Hall', 5: 'Multipurpose'};
+    const genreLabels = ['Pop', 'Rock', 'Hip-Hop', 'Punk', 'Experimental', 'Classical',
+      'Electronic', 'Jazz', 'Latin', 'Blues', 'R&B/Soul', 'Folk'];
+    const genreOrder = [0, 1, 7, 4, 3, 11, 9, 10, 5, 8, 2, 6];
+    const optionButton = (index, label) =>
+      `<button type="button" class="chip" data-index="${index}" aria-pressed="false">${label}</button>`;
+    $('type').innerHTML = venueTypeOrder.map(i => optionButton(i, venueTypeLabels[i] ?? VENUE_TYPES[i][0])).join('');
+    $('gen').innerHTML = genreOrder.map(i => optionButton(i, genreLabels[i])).join('');
+    for (const [id, options] of categories) {
+      $(id).innerHTML = options.map(([, label], i) => optionButton(i, label)).join('');
     }
-    function sync() {
+
+    function syncButtons() {
+      const groups = [['type', [S.type]], ['gen', S.genres],
+        ...categories.map(([id, options]) => [id, [options.findIndex(([value]) => value === S[id])]])];
+      for (const [id, selected] of groups) {
+        for (const button of $(id).children) {
+          button.setAttribute('aria-pressed', String(selected.includes(Number(button.dataset.index))));
+        }
+      }
+    }
+
+    function bindOptions(id, select) {
+      $(id).addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button || !select(Number(button.dataset.index))) return;
+        syncButtons();
+        draw();
+      });
+    }
+    bindOptions('type', index => {
+      S.type = index;
+      return true;
+    });
+    bindOptions('gen', index => {
+      const selected = S.genres.includes(index);
+      const message = selected && S.genres.length === 1 ? 'Keep at least one genre selected.'
+        : !selected && S.genres.length === 3 ? 'Choose up to three genres.' : '';
+      const status = $('genreStatus');
+      status.textContent = message;
+      status.hidden = !message;
+      if (message) return false;
+      if (selected) S.genres = S.genres.filter(genre => genre !== index);
+      else S.genres.push(index);
+      return true;
+    });
+    for (const [id, options] of categories) {
+      bindOptions(id, index => {
+        S[id] = options[index][0];
+        return true;
+      });
+    }
+
+    function presetRange(key, fallback) {
+      const values = venuePresets.map(postcard => postcard[key]).filter(Number.isFinite);
+      return values.length ? [Math.min(...values), Math.max(...values)] : fallback;
+    }
+
+    const [openedMin, openedMax] = presetRange('opened', [YEAR - 200, YEAR]);
+    const [capacityMin, capacityMax] = presetRange('cap', [30, CAPACITY_MAX]);
+    const [priceMin, priceMax] = presetRange('ticketPrice', [0, 250]);
+    const minCapacityPosition = capacitySliderPosition(capacityMin);
+    const maxCapacityPosition = capacitySliderPosition(capacityMax);
+    const formatPriceBound = value => value === 0 ? 'Free' : `$${priceFormat.format(value)}`;
+    const openEndedPrice = typeof POSTCARD_PRICE_MAX_IS_OPEN_ENDED !== 'undefined' &&
+      POSTCARD_PRICE_MAX_IS_OPEN_ENDED;
+
+    $('opened').min = $('openedMin').textContent = openedMin;
+    $('opened').max = $('openedMax').textContent = openedMax;
+    $('cr').min = minCapacityPosition;
+    $('cr').max = maxCapacityPosition;
+    $('capacityMin').textContent = capacityFormat.format(capacityMin);
+    $('capacityMax').textContent = capacityFormat.format(capacityMax);
+    $('ticketPrice').min = priceMin;
+    $('ticketPrice').max = priceMax;
+    $('priceMin').textContent = formatPriceBound(priceMin);
+    $('priceMax').textContent = formatPriceBound(priceMax) + (openEndedPrice ? '+' : '');
+
+    function capacityFromSlider(position) {
+      if (position === minCapacityPosition) return capacityMin;
+      if (position === maxCapacityPosition) return capacityMax;
+      return capFromT(position);
+    }
+
+    const numericControls = [
+      ['opened', 'openedValue', openedMin, openedMax, 0, () => S.opened ?? YEAR - S.years,
+        value => { S.opened = value; S.years = Math.max(1, YEAR - value); }, value => value, value => value, String],
+      ['cr', 'capacityValue', capacityMin, capacityMax, 0, () => S.cap,
+        value => S.cap = value, capacityFromSlider, capacitySliderPosition, value => capacityFormat.format(value)],
+      ['ticketPrice', 'ticketPriceValue', priceMin, priceMax, 2, () => S.ticketPrice,
+        value => S.ticketPrice = value, value => value, value => value, value => priceFormat.format(value)]
+    ];
+    function syncNumbers() {
+      for (const [id, fieldId, , , , read, , , toSlider, format] of numericControls) {
+        const value = read();
+        $(id).value = toSlider(value);
+        $(fieldId).value = format(value);
+        $(id).setAttribute('aria-valuetext', format(value));
+      }
+    }
+    for (const [id, fieldId, min, max, precision, read, write, fromSlider, , format] of numericControls) {
+      const slider = $(id), field = $(fieldId);
+      slider.addEventListener('input', () => {
+        write(fromSlider(slider.valueAsNumber));
+        field.value = format(read());
+        slider.setAttribute('aria-valuetext', field.value);
+        draw(true, 90);
+      });
+      slider.addEventListener('change', () => draw());
+      field.addEventListener('change', () => {
+        const raw = field.value.trim().replace(/,/g, '');
+        if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) && Number.isFinite(Number(raw))) {
+          const scale = 10 ** precision;
+          write(Math.round(Math.max(min, Math.min(max, Number(raw))) * scale) / scale);
+          draw();
+        }
+        syncNumbers();
+      });
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter') field.blur();
+      });
+    }
+    for (const [id, key] of [['name', 'name'], ['addr', 'addr']]) {
+      $(id).addEventListener('input', event => {
+        S[key] = event.target.value;
+        draw(true, 90);
+      });
+    }
+
+    const load = postcard => {
+      S = {...DEF, ...postcard, genres: [...postcard.genres]};
+      updateNeighborhoodCoordinates(postcard);
       $('name').value = S.name;
       $('addr').value = S.addr;
-      $('hood').value = S.hood;
-      $('colorStyle').value = S.colorStyle;
-      $('vectorOutlines').checked = S.vectorOutlines;
-      syncCornerRadius();
-      $('latitude').value = S.latitude ?? '';
-      $('longitude').value = S.longitude ?? '';
-      $('yr').value = $('yn').value = S.years;
-      $('cr').value = capacitySliderPosition(S.cap);
-      $('cn2').value = S.cap;
-      $('ticketPrice').value = S.ticketPrice;
-      $('artistType').value = S.artistType;
-      $('venueStatus').value = S.venueStatus;
-      $('ownership').value = S.ownership;
-      [...$('type').children].forEach(button => {
-        const selected = Number(button.dataset.i) === S.type;
-        button.classList.toggle('on', selected);
-        button.setAttribute('aria-pressed', String(selected));
-      });
-      $('opened').value = YEAR - S.years;
-      $('grain').value = S.grain;
-      $('seed').value = S.seed;
-      $('guides').checked = S.guides;
-      $('pack').value = S.pack;
-      $('splitContainers').value = S.splitContainers;
-      $('splitContainers').disabled = S.pack !== 3;
-      $('spread').value = S.spread;
-      $('sv').textContent = S.spread;
-      $('slab').value = S.slab;
-      $('slv').textContent = S.slab;
-      $('swap').checked = S.swap;
-      $('bottomLabels').checked = S.bottomLabels;
-      $('hideFooter').textContent = S.hideFooter ? 'Show lower text' : 'Hide lower text';
-      $('hideFooter').setAttribute('aria-pressed', String(S.hideFooter));
-      $('shuffleColors').disabled = S.genres.length < 2;
-      $('shuffleColors').title = S.genres.length < 2 ? 'Select at least two genres to swap color placement.' : 'Reassign the selected colors to different parts of the postcard.';
-      $('genreOrder').textContent = 'Color order: ' + S.genres.map(i => GENRES[i][0]).join(' → ');
-      [...$('gen').children].forEach((b, i) => {
-        b.classList.toggle('on', S.genres.includes(i));
-        b.setAttribute('aria-pressed', String(S.genres.includes(i)));
-      });
-    }
-    const load = p => {
-      S = JSON.parse(JSON.stringify({...DEF, ...p, colorStyle: S.colorStyle, vectorOutlines: S.vectorOutlines, bottomLabels: p.bottomLabels ?? S.bottomLabels, cornerRadius: S.cornerRadius, latitude: p.latitude ?? null, longitude: p.longitude ?? null}));
-      updateNeighborhoodCoordinates();
-      sync();
-      draw()
-    };
-    $('type').innerHTML = VENUE_TYPES.map(([title, ok, , hidden], i) =>
-      hidden ? '' : `<button type="button" class="chip" data-i="${i}" aria-pressed="false" ${ok ? '' : 'disabled'}>${title}</button>`).join('');
-    $('type').onclick = e => {
-      const button = e.target.closest('button');
-      if (!button || button.disabled) return;
-      S.type = +button.dataset.i;
-      sync(); draw();
-    };
-    $('opened').min = YEAR - 200;
-    $('opened').max = YEAR - 1;
-    $('gen').innerHTML = GENRES.map(([g, c], i) =>
-        `<button type="button" class="chip" data-i="${i}"><i style="background:${c}"></i>${g}</button>`)
-      .join('');
-    $('gen').onclick = e => {
-      const b = e.target.closest('.chip');
-      if (!b) return;
-      const i = +b.dataset.i,
-        at = S.genres.indexOf(i);
-      if (at >= 0) {
-        if (S.genres.length > 1) S.genres.splice(at, 1)
-      } else if (S.genres.length < 3) S.genres.push(i);
-      else {
-        err = 'Max 3 genres.';
-        setTimeout(() => {
-          err = '';
-          msgs()
-        }, 1800)
-      }
-      sync();
-      draw()
-    };
-    $('pre').innerHTML = PRESETS.map(([t], i) => `<button class="b" data-i="${i}">${t}</button>`).join(
-      '');
-    $('pre').onclick = e => {
-      const b = e.target.closest('button');
-      if (b) load(PRESETS[b.dataset.i][1])
-    };
-    const bind = (id, fn) => $(id).addEventListener('input', e => {
-      fn(e.target);
-      draw()
-    });
-    bind('name', e => S.name = e.value);
-    bind('addr', e => S.addr = e.value);
-    bind('hood', e => { S.hood = e.value; updateNeighborhoodCoordinates(); });
-    bind('colorStyle', e => {
-      S.colorStyle = e.value;
-      syncCornerRadius();
-    });
-    bind('cornerRadius', e => {
-      S.cornerRadius = +e.value;
-      syncCornerRadius();
-    });
-    bind('vectorOutlines', e => S.vectorOutlines = e.checked);
-    bind('artistType', e => S.artistType = e.value);
-    bind('venueStatus', e => S.venueStatus = e.value);
-    bind('ownership', e => {
-      S.ownership = e.value;
-      syncCornerRadius();
-    });
-    bind('colorGrid', () => {});
-    bind('yr', e => {
-      S.years = +e.value;
-      $('yn').value = e.value;
-      $('opened').value = YEAR - S.years
-    });
-    bind('yn', e => {
-      S.years = Math.min(200, Math.max(1, +e.value || 1));
-      $('yr').value = S.years;
-      $('opened').value = YEAR - S.years
-    });
-    bind('cr', e => {
-      S.cap = capFromT(+e.value);
-      $('cn2').value = S.cap
-    });
-    bind('ticketPrice', e => {
-      S.ticketPrice = Math.max(0, Number.isFinite(e.valueAsNumber) ? e.valueAsNumber : 0);
-      syncCornerRadius();
-    });
-    bind('cn2', e => {
-      S.cap = Math.min(CAPACITY_MAX, Math.max(30, +e.value || 30));
-      $('cr').value = capacitySliderPosition(S.cap)
-    });
-    bind('opened', e => {
-      if (!e.value || !e.validity.valid) return;
-      S.years = YEAR - +e.value;
-      $('yr').value = $('yn').value = S.years;
-    });
-    bind('grain', e => S.grain = +e.value);
-    bind('seed', e => S.seed = Math.max(0, +e.value || 0));
-    bind('guides', e => S.guides = e.checked);
-    bind('pack', e => {
-      S.pack = +e.value;
-      $('splitContainers').disabled = S.pack !== 3;
-    });
-    bind('splitContainers', e => S.splitContainers = +e.value);
-    bind('spread', e => {
-      S.spread = +e.value;
-      $('sv').textContent = S.spread
-    });
-    bind('slab', e => {
-      S.slab = +e.value;
-      $('slv').textContent = S.slab
-    });
-    bind('swap', e => S.swap = e.checked);
-    bind('bottomLabels', e => S.bottomLabels = e.checked);
-    $('hideFooter').onclick = () => {
-      S.hideFooter = !S.hideFooter;
-      sync();
+      $('genreStatus').hidden = true;
+      syncNumbers();
+      syncButtons();
       draw();
     };
-    $('rst').onclick = () => load(DEF);
-    $('shuffleColors').onclick = () => {
-      if (S.genres.length < 2) return;
-      const original = [...S.genres], shuffled = [...original];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-      // Every click changes the assignment, even if the shuffle kept its order.
-      S.genres = shuffled.every((genre, i) => genre === original[i]) ?
-        [...original.slice(1), original[0]] : shuffled;
-      sync();
-      draw();
+    $('shuffle').disabled = venuePresets.length < 2;
+    $('shuffle').onclick = () => {
+      const postcard = randomPostcard(venuePresets.filter(venue => venue.name !== S.name));
+      if (postcard) load(postcard);
     };
-    $('rnd').onclick = () => {
-      const r = RAND[Math.random() * RAND.length | 0],
-        g = [];
-      const k = 1 + (Math.random() * 3 | 0);
-      while (g.length < k) {
-        const i = Math.random() * GENRES.length | 0;
-        if (!g.includes(i)) g.push(i)
-      }
-      load({
-        ...DEF,
-        name: r[0],
-        addr: r[1],
-        hood: r[2],
-        years: 5 + (Math.random() * 115 | 0),
-        cap: capFromT(Math.random() * BASE_CAPACITY_STEPS),
-        genres: g,
-        seed: Math.random() * 20 | 0,
-        spread: Math.random() * 50 | 0
-      })
-    };
-    // Parse uploaded font bytes locally; display and footer fonts are independent.
-    const font = (id, set) => $(id).onchange = e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        try {
-          set(opentype.parse(rd.result));
-          err = ''
-        } catch (x) {
-          err = 'Could not read that font file.'
-        }
-        draw()
-      };
-      rd.readAsArrayBuffer(f)
-    };
-    font('f1', f => DF = f);
-    font('f2', f => FF = f);
-    // Use the current venue name as the download filename for either export format.
-    const save = (blob, ext) => {
+    const savePostcard = (blob, filename) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = (S.name.replace(/\W+/g, '-') || 'postcard') + '.' + ext;
+      a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
@@ -2668,37 +2413,14 @@
     "longitude": -122.4351
   }
 ];
-    const INVALID_NEIGHBORHOODS = [];
     const normalizeNeighborhood = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]/g, '');
     const neighborhoodIndex = new Map(NEIGHBORHOOD_LOCATIONS.map(row => [normalizeNeighborhood(row.name), row]));
-    $('neighborhoodOptions').innerHTML = NEIGHBORHOOD_LOCATIONS.map(row => `<option value="${esc(row.name)}"></option>`).join('');
-    function updateNeighborhoodCoordinates() {
+    function updateNeighborhoodCoordinates({latitude, longitude} = {}) {
       const match = neighborhoodIndex.get(normalizeNeighborhood(S.hood));
-      S.latitude = match?.latitude ?? null;
-      S.longitude = match?.longitude ?? null;
-      $('latitude').value = S.latitude ?? '';
-      $('longitude').value = S.longitude ?? '';
-      const invalid = INVALID_NEIGHBORHOODS.some(name => normalizeNeighborhood(name) === normalizeNeighborhood(S.hood));
-      $('locationStatus').textContent = match ? `Neighborhood anchor: ${match.name} · ${match.latitude}, ${match.longitude}` :
-        invalid ? `${S.hood}: longitude is incomplete in the spreadsheet. Using city center until corrected.` :
-        S.hood.trim() ? `No spreadsheet match for “${S.hood}”. Choose a suggested neighborhood. Using city center.` :
-        'Choose a neighborhood to place the color field.';
+      S.latitude = latitude ?? match?.latitude ?? null;
+      S.longitude = longitude ?? match?.longitude ?? null;
     }
-    $('texture').onchange = async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        postcardTexture = reader.result;
-        draw();
-      };
-      reader.readAsDataURL(file);
-    };
-    $('svg').onclick = async () => {
-      await postcardAssetsReady;
-      save(new Blob([build()], {type: 'image/svg+xml'}), 'svg');
-    };
     async function setPngPrintResolution(blob, dpi) {
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const png = new DataView(bytes.buffer);
@@ -2732,41 +2454,30 @@
       return new Blob(parts, {type: 'image/png'});
     }
     $('png').onclick = async () => {
-      await postcardAssetsReady;
-      const dpi = 300;
-      const rasterSize = {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT};
-      const u = URL.createObjectURL(new Blob([build(false, rasterSize)], {
-          type: 'image/svg+xml'
-        })),
-        im = new Image();
-      im.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = rasterSize.width;
-          c.height = rasterSize.height;
-          c.getContext('2d').drawImage(im, 0, 0);
-          c.toBlob(async b => {
-            try {
-              if (!b) throw new Error('PNG encoding failed');
-              save(await setPngPrintResolution(b, dpi), 'png');
-            } catch {
-              err = 'Could not create the PNG. Please try again.';
-              msgs();
-            }
-          }, 'image/png');
-        } catch {
-          err = 'Could not export the PNG. Please try again.';
-          msgs();
-        } finally {
-          URL.revokeObjectURL(u);
-        }
-      };
-      im.onerror = () => {
-        URL.revokeObjectURL(u);
-        err = 'Could not render the postcard for PNG export. Please try again.';
+      const button = $('png');
+      button.disabled = true;
+      button.textContent = 'Preparing PNG…';
+      try {
+        await postcardAssetsReady;
+        const filename = (S.name.replace(/\W+/g, '-') || 'postcard') + '.png';
+        const image = await decodePostcard(postcardRasterSize);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = postcardRasterSize.width;
+        canvas.height = postcardRasterSize.height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!png) throw new Error('PNG encoding failed');
+        savePostcard(await setPngPrintResolution(png, 300), filename);
+        err = '';
+      } catch (error) {
+        console.error('Postcard export failed:', error);
+        err = 'Could not export the PNG. Please try again.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Download PNG';
         msgs();
-      };
-      im.src = u
+      }
     };
     // Load the local licensed display font so exported lettering is portable paths.
     async function loadLocalDisplayFont() {
@@ -2774,13 +2485,10 @@
         const response = await fetch('fonts/manicotti-regular-testing.otf');
         if (!response.ok) throw new Error('Font unavailable');
         const font = opentype.parse(await response.arrayBuffer());
-        // Preserve a font uploaded while the automatic load was in progress.
         if (!DF) DF = font;
         if (err.includes('Adobe Fonts Manicotti') || err.includes('Manicotti did not load')) err = '';
-        draw();
       } catch {
-        // Direct file:// access may block fetch; the upload control remains available.
-        draw();
+        // Direct file access may block fetch. The preview can still use a fallback font.
       }
     }
     const bottomLabelFontReady = fetch('fonts/ABC%20ROM/ABCROMTrial-Regular.otf').then(response => {
@@ -2788,25 +2496,19 @@
       return response.arrayBuffer();
     }).then(bytes => {
       bottomLabelFont = opentype.parse(bytes);
-      if (S.bottomLabels) draw();
     }).catch(() => {
       // The SVG text fallback keeps bottom labels available without the local font.
     });
-    const postcardAssetsReady = Promise.all([postcardTextureReady, loadLocalDisplayFont(), bottomLabelFontReady]);
-    postcardTextureReady.then(() => draw());
-    Promise.all([document.fonts.load('400 100px manicotti'),
+    const browserFontsReady = Promise.all([document.fonts.load('400 100px manicotti'),
       document.fonts.load('400 40px "Roboto Condensed"')]).then(([fonts]) => {
       if (!fonts.length && !DF) {
-        err = 'Manicotti did not load from Adobe Fonts. Check your connection or upload the font file.';
+        err = 'Manicotti did not load from Adobe Fonts. The preview is using the fallback font.';
       }
-      draw();
     }).catch(() => {
-      if (!DF) err = 'Could not load Adobe Fonts Manicotti. Upload the font file to use it locally.';
-      draw();
+      if (!DF) err = 'Could not load Adobe Fonts Manicotti. The preview is using the fallback font.';
     });
-    sync();
-    draw();
-    updateNeighborhoodCoordinates();
+    const postcardAssetsReady = Promise.all([postcardTextureReady, loadLocalDisplayFont(), bottomLabelFontReady, browserFontsReady]);
+    load(readDraft() ?? randomPostcard(venuePresets) ?? DEF);
     </script>
   </body>
 </html>
