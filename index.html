@@ -18,10 +18,6 @@
     <div class="app">
       <div class="workspace">
         <aside class="primary" aria-label="Postcard controls">
-          <header class="tool-intro">
-            <h1>Postcard Tool</h1>
-            <p>The data from each venue was coded into a postcard design system, inspired by 1960s and ’70s psychedelic music posters. Learn more about each part of the system below.</p>
-          </header>
           <section class="control-section" aria-labelledby="venue-heading">
             <h2 id="venue-heading">Venue</h2>
             <div class="venue-fields">
@@ -82,6 +78,39 @@
         </main>
       </div>
     </div>
+    <script>
+      if (window.parent !== window) {
+        const app = document.querySelector('.app');
+        let hostOrigin;
+        let lastHeight;
+
+        function reportHeight() {
+          const height = Math.ceil(app.getBoundingClientRect().height);
+          if (hostOrigin === undefined || height === lastHeight) return;
+          lastHeight = height;
+          window.parent.postMessage({
+            type: 'postcard-embed-height',
+            height
+          }, hostOrigin);
+        }
+
+        const observer = new ResizeObserver(reportHeight);
+        window.addEventListener('message', (event) => {
+          if (event.source !== window.parent) return;
+          const { type, viewportHeight } = event.data ?? {};
+          if (type !== 'postcard-embed-size' || !Number.isFinite(viewportHeight) || viewportHeight <= 0) return;
+
+          if (hostOrigin === undefined) {
+            document.documentElement.setAttribute('data-postcard-embed', '');
+            observer.observe(app);
+          }
+          hostOrigin = event.origin === 'null' ? '*' : event.origin;
+          const postcardHeight = Math.min(viewportHeight * 0.6, 640);
+          app.style.setProperty('--postcard-width', `${postcardHeight * 1200 / 1830}px`);
+          reportHeight();
+        });
+      }
+    </script>
     <script>
     /* ================= CONFIG (edit me) ================= */
     const VENUE_TYPES = [
@@ -1505,14 +1534,16 @@
     const POSTCARD_WIDTH = 1200;
     const POSTCARD_HEIGHT = 1830;
 
+    // Only the live raster preview reuses geometry. Exports always build from the source assets.
+    let previewGeometry = null;
     // Compose the postcard from gradients, grain, clipping masks, outlined lettering, and footer.
-    function build(preview = false, rasterSize = null, applyPaperFinish = true) {
+    function build(preview = false, rasterSize = null, applyPaperFinish = true, textures = null) {
       const screenTexture = preview && postcardTexture ?
-        encodeURI(DEFAULT_TEXTURE_PATH) : postcardTexture;
+        encodeURI(DEFAULT_TEXTURE_PATH) : textures?.postcardTexture ?? postcardTexture;
       const paperTexture = preview && thinCheapPaperTexture ?
-        encodeURI(PAPER_TEXTURE_PATH) : thinCheapPaperTexture;
+        encodeURI(PAPER_TEXTURE_PATH) : textures?.thinCheapPaperTexture ?? thinCheapPaperTexture;
       const highlightTexture = preview && whiteTexture ?
-        encodeURI(WHITE_TEXTURE_PATH) : whiteTexture;
+        encodeURI(WHITE_TEXTURE_PATH) : textures?.whiteTexture ?? whiteTexture;
       const showBottomLabels = S.bottomLabels;
       const usesArtistFill = usesOwnershipRounding() || S.colorStyle === 'offsetPriceArtistFill';
       const statusBorder = S.venueStatus === 'For Sale / At Risk' ? 12 : S.venueStatus === 'Saved' ? 6 : 0;
@@ -1584,7 +1615,11 @@
         return slot;
       }) : slots,
         order = G.wordOrder || [0, 1, 2, 3, 4, 5],
-        items = SL.flatMap((slot, i) => {
+        // Color, ticket price and status edits leave the fitted letters unchanged.
+        layoutKey = textures && DF && usesOwnershipRounding() ?
+          JSON.stringify([S.type, S.name, S.addr, words, SL, slabGrowth(), showBottomLabels]) : null,
+        cached = layoutKey && previewGeometry?.key === layoutKey ? previewGeometry : null,
+        items = cached?.items ?? SL.flatMap((slot, i) => {
           const indices = Array.isArray(order[i]) ? order[i] : [order[i]],
             text = slot.fullName ? S.name.trim().toUpperCase() : slot.fullAddress ? ad.join(' ') :
               indices.map(index => words[index]).filter(Boolean).join(' ');
@@ -1636,7 +1671,7 @@
       const offsetCount = offsetCountFromCap(S.cap),
         offsetLayers = hasOffset ? Array.from({length: offsetCount}, (_, i) => offsetCount - i) : [],
         edge = CFG.keyline,
-        offsetGlyphs = hasOffset ? items.map(render => render(`fill="white" stroke="none"${useVectorOutlines ? ' data-offset-outline="true"' : ''}`)).join('') : '',
+        offsetGlyphs = hasOffset ? cached?.offsetGlyphs ?? items.map(render => render(`fill="white" stroke="none"${useVectorOutlines ? ' data-offset-outline="true"' : ''}`)).join('') : '',
         offsetSource = hasOffset ? `<path d="M ${edge} ${edge} H ${1200-edge} V ${artworkHeight-edge} H ${edge} Z M ${f.x} ${f.y} V ${f.y+f.h} H ${f.x+f.w} V ${f.y} Z"/>` +
           offsetGlyphs : '',
         offsetSpecs = offsetLayers.flatMap(i => {
@@ -1650,7 +1685,8 @@
       // Once ready, paint offsets directly as paths for SVG importers such as Figma.
       const radius = typeCornerRadius();
       const cornerMode = adjustableCorners ? (radius > 0 ? 'round' : 'sharp') : 'auto';
-      const vectorPaths = hasOffset && useVectorOutlines && DF ? vectorOffsetPaths(
+      const reuseOffsets = cached && cached.radius === radius && cached.count === offsetCount;
+      const vectorPaths = reuseOffsets ? cached.paths : hasOffset && useVectorOutlines && DF ? vectorOffsetPaths(
         offsetSource, [...offsetSpecs.map(([r]) => r), 0], cornerMode, radius,
         automaticCorners ? [[edge, edge, 1200 - edge, artworkHeight - edge], [f.x, f.y, f.x + f.w, f.y + f.h]] : null,
         joinTypeToFrame ? [f.x, f.y, f.w, f.h, frameJoinReach] : null,
@@ -1673,6 +1709,9 @@
             vectorPaths ? offsetUse(`offset-${i}-gap`, 'url(#offset-background)') :
             `<rect width="1200" height="${artworkHeight}" fill="url(#offset-background)" mask="url(#offset-gap-${i})"/>` :
             offsetUse(`offset-${i}-gap`, S.artistType === 'mixed' ? '#fffdf5' : cols[1] || '#fffdf5'))).join('');
+      if (layoutKey && !reuseOffsets) {
+        previewGeometry = {key: layoutKey, items, offsetGlyphs, radius, count: offsetCount, paths: vectorPaths};
+      }
       let fallbackOffsetSource = offsetSource;
       if (hasOffset && !vectorPaths && adjustableCorners && radius > 0) {
         const {x, y, w, h} = f;
@@ -1935,20 +1974,34 @@
     }
 
     const postcardRasterSize = {width: POSTCARD_WIDTH, height: POSTCARD_HEIGHT};
-    const previewRasterSize = {
-      width: Math.round(POSTCARD_WIDTH * .8),
-      height: Math.round(POSTCARD_HEIGHT * .8)
-    };
+    const previewRasterSize = {width: POSTCARD_WIDTH * 2 / 3, height: POSTCARD_HEIGHT * 2 / 3};
+
+    // Resize once instead of embedding three print-size JPEGs in every preview SVG.
+    async function previewTexture(source) {
+      if (!source) return source;
+      try {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = previewRasterSize.width;
+        canvas.height = Math.round(canvas.width * image.naturalHeight / image.naturalWidth);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', .9);
+      } catch {
+        return source;
+      }
+    }
+
     const previewCanvas = document.createElement('canvas');
     previewCanvas.width = previewRasterSize.width;
     previewCanvas.height = previewRasterSize.height;
     previewCanvas.setAttribute('role', 'img');
     let previewTimer = null;
-    let previewRevision = 0;
     let renderedState = null;
 
-    async function decodePostcard(size) {
-      const url = URL.createObjectURL(new Blob([build(false, size)], {type: 'image/svg+xml'}));
+    async function decodePostcard(size, textures = null) {
+      const url = URL.createObjectURL(new Blob([build(false, size, true, textures)], {type: 'image/svg+xml'}));
       try {
         const image = new Image();
         image.src = url;
@@ -1988,7 +2041,9 @@
         previousGrain.setAttribute('transform', incomingGrain.getAttribute('transform'));
       }
     }
-    const draw = (saveDraft = true, delay = 0) => {
+    let rendering = false;
+    let pendingPreview = false;
+    function draw(saveDraft = true, delay = 0, throttle = false) {
       if (saveDraft) {
         try {
           sessionStorage.setItem(draftKey, JSON.stringify(S));
@@ -1996,27 +2051,35 @@
           // Keep editing available when storage is unavailable.
         }
       }
+      if (throttle && previewTimer !== null) return;
       if (previewTimer !== null) clearTimeout(previewTimer);
-      const revision = ++previewRevision;
-      previewTimer = setTimeout(async () => {
-        previewTimer = null;
-        await postcardAssetsReady;
-        if (revision !== previewRevision) return;
+      previewTimer = setTimeout(renderPreview, delay);
+    }
 
+    // Keep at most one decode in flight and coalesce intervening edits.
+    async function renderPreview() {
+      previewTimer = null;
+      if (rendering) {
+        pendingPreview = true;
+        return;
+      }
+      rendering = true;
+      try {
+        const textures = await previewAssetsReady;
         const status = $('previewStatus');
-        const state = JSON.stringify(S);
+        // In this style capacity only affects the number of concentric outlines.
+        const state = JSON.stringify(usesOwnershipRounding() ? {...S, cap: offsetCountFromCap(S.cap)} : S);
+        const label = S.name.trim() || 'Postcard';
         try {
           if (state !== renderedState) {
             try {
-              const image = await decodePostcard(previewRasterSize);
-              if (revision !== previewRevision) return;
+              const image = await decodePostcard(previewRasterSize, textures);
               const context = previewCanvas.getContext('2d');
               context.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
               context.drawImage(image, 0, 0);
-              previewCanvas.setAttribute('aria-label', S.name.trim() || 'Postcard');
+              previewCanvas.setAttribute('aria-label', label);
               if (previewCanvas.parentElement !== $('pv')) $('pv').replaceChildren(previewCanvas);
             } catch (error) {
-              if (revision !== previewRevision) return;
               console.warn('Using SVG preview after rasterization failed:', error);
               updatePreview(build(true));
             }
@@ -2030,8 +2093,12 @@
           status.hidden = false;
         }
         msgs();
-      }, delay);
-    };
+      } finally {
+        rendering = false;
+        if (pendingPreview && previewTimer === null) previewTimer = setTimeout(renderPreview, 0);
+        pendingPreview = false;
+      }
+    }
     // Spreadsheet addresses use nonbreaking spaces to group words into one slot.
     const addressSlots = address => address.trim().split(/[^\S\u00a0]+/).filter(Boolean);
 
@@ -2173,7 +2240,7 @@
         write(fromSlider(slider.valueAsNumber));
         field.value = format(read());
         slider.setAttribute('aria-valuetext', field.value);
-        draw(true, 90);
+        draw(true, 32, true);
       });
       slider.addEventListener('change', () => draw());
       field.addEventListener('change', () => {
@@ -2512,6 +2579,11 @@
       if (!DF) err = 'Could not load Adobe Fonts Manicotti. The preview is using the fallback font.';
     });
     const postcardAssetsReady = Promise.all([postcardTextureReady, loadLocalDisplayFont(), bottomLabelFontReady, browserFontsReady]);
+    const previewAssetsReady = postcardAssetsReady.then(async () => {
+      const [screen, paper, highlight] = await Promise.all(
+        [postcardTexture, thinCheapPaperTexture, whiteTexture].map(previewTexture));
+      return {postcardTexture: screen, thinCheapPaperTexture: paper, whiteTexture: highlight};
+    });
     load(readDraft() ?? randomPostcard(venuePresets) ?? DEF);
     </script>
   </body>
