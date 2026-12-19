@@ -94,20 +94,38 @@
           }, hostOrigin);
         }
 
-        const observer = new ResizeObserver(reportHeight);
+        const controls = app.querySelector('.primary');
+        const preview = app.querySelector('.preview');
+        const actions = preview.querySelector('.actions');
+        const columns = matchMedia('(min-width: 761px) and (max-width: 940px)');
+        let viewportHeight;
+
+        function fitPostcard() {
+          if (!viewportHeight) return;
+          let height = Math.min(viewportHeight * 0.6, 640);
+          if (columns.matches) {
+            const gap = parseFloat(getComputedStyle(preview).rowGap);
+            height = controls.getBoundingClientRect().height - actions.getBoundingClientRect().height - gap;
+          }
+          app.style.setProperty('--postcard-width', `${height * 1200 / 1830}px`);
+          reportHeight();
+        }
+
+        const observer = new ResizeObserver(fitPostcard);
         window.addEventListener('message', (event) => {
           if (event.source !== window.parent) return;
-          const { type, viewportHeight } = event.data ?? {};
-          if (type !== 'postcard-embed-size' || !Number.isFinite(viewportHeight) || viewportHeight <= 0) return;
+          const { type, viewportHeight: requestedHeight } = event.data ?? {};
+          if (type !== 'postcard-embed-size' || !Number.isFinite(requestedHeight) || requestedHeight <= 0) return;
 
           if (hostOrigin === undefined) {
             document.documentElement.setAttribute('data-postcard-embed', '');
             observer.observe(app);
+            observer.observe(controls);
+            observer.observe(actions);
           }
           hostOrigin = event.origin === 'null' ? '*' : event.origin;
-          const postcardHeight = Math.min(viewportHeight * 0.6, 640);
-          app.style.setProperty('--postcard-width', `${postcardHeight * 1200 / 1830}px`);
-          reportHeight();
+          viewportHeight = requestedHeight;
+          fitPostcard();
         });
       }
     </script>
